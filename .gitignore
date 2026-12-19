@@ -424,3 +424,12 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# Local secrets & DevKit MCP working cache
+.env
+.env.*
+.devkit/
+
+# Keep top-level release/ folder for exported Managed & Unmanaged solution ZIPs
+!/release/
+!/release/**

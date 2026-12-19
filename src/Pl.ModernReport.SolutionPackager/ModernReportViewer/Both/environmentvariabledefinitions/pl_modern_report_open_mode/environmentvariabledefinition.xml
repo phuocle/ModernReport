@@ -1,0 +1,14 @@
+<environmentvariabledefinition schemaname="pl_modern_report_open_mode">
+  <defaultvalue>tab</defaultvalue>
+  <description default="How to open the report viewer: 'tab' (new browser tab) or 'dialog' (92% modal dialog inside Dynamics 365).">
+    <label description="How to open the report viewer: 'tab' (new browser tab) or 'dialog' (92% modal dialog inside Dynamics 365)." languagecode="1033" />
+  </description>
+  <displayname default="Modern Report Viewer - Open Mode">
+    <label description="Modern Report Viewer - Open Mode" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>

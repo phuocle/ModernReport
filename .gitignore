@@ -430,6 +430,6 @@ FodyWeavers.xsd
 .env.*
 .devkit/
 
-# Keep top-level release/ folder for exported Managed & Unmanaged solution ZIPs
-!/release/
-!/release/**
+# Personal notes & local SolutionPackager ZIP exports (published via GitHub Releases)
+docs/
+Solutions-Extract/

@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{f6c9b4f0-53fb-f111-a2ce-70a8a5046113}</WebResourceId>
+  <Name>pl_/html/viewer.html</Name>
+  <DisplayName>pl_/html/viewer.html</DisplayName>
+  <Description>4.44.44.44</Description>
+  <WebResourceType>1</WebResourceType>
+  <IntroducedVersion>1.0</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/pl_htmlviewerhtmlF6C9B4F0-53FB-F111-A2CE-70A8A5046113</FileName>
+</WebResource>

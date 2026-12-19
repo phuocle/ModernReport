@@ -1,0 +1,14 @@
+<environmentvariabledefinition schemaname="pl_modern_report_enable_pdf_download">
+  <defaultvalue>yes</defaultvalue>
+  <description default="Show 1-Click Download PDF options in the Modern Reports menu and viewer header (yes = enabled, no = hidden).">
+    <label description="Show 1-Click Download PDF options in the Modern Reports menu and viewer header (yes = enabled, no = hidden)." languagecode="1033" />
+  </description>
+  <displayname default="Modern Report Viewer - Enable 1-Click PDF Download">
+    <label description="Modern Report Viewer - Enable 1-Click PDF Download" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000002</type>
+</environmentvariabledefinition>

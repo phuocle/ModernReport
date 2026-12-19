@@ -1,0 +1,13 @@
+<environmentvariabledefinition schemaname="pl_modern_report_allowed_apps">
+  <description default="Optional comma-separated Model-Driven App unique names (empty = enabled in all apps).">
+    <label description="Optional comma-separated Model-Driven App unique names (empty = enabled in all apps)." languagecode="1033" />
+  </description>
+  <displayname default="Modern Report Viewer - Allowed App Unique Names">
+    <label description="Modern Report Viewer - Allowed App Unique Names" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>

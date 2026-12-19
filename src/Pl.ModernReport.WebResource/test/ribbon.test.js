@@ -166,13 +166,25 @@ describe("PlModernReport (js/ribbon.js)", () => {
       expect(await PlModernReport.CanShowReportButton()).toBe(true);
     });
 
-    it("blocks disallowed app and fails open when getCurrentAppProperties throws", async () => {
+    it("blocks disallowed app, matches by displayName as well as uniqueName, and fails open when getCurrentAppProperties throws", async () => {
       Xrm.Utility.getGlobalContext = vi.fn(() => ({
-        getCurrentAppProperties: vi.fn(async () => ({ uniqueName: "other_app" }))
+        getCurrentAppProperties: vi.fn(async () => ({ uniqueName: "other_app", displayName: "Other App" }))
       }));
       let { PlModernReport } = loadRibbonFresh();
       expect(await PlModernReport.CanShowReportButton()).toBe(false);
       expect(await PlModernReport.CanShow({}, "account", "form")).toBe(false);
+
+      // Matches by displayName (e.g. "Union Hub") even when uniqueName differs ("abiz_union_hub")
+      localStorage.setItem("pl_mr_env_cfg_v1", JSON.stringify({
+        allowedApps: ["union hub"],
+        enablePdfDownload: true,
+        hideOobButtons: false
+      }));
+      Xrm.Utility.getGlobalContext = vi.fn(() => ({
+        getCurrentAppProperties: vi.fn(async () => ({ uniqueName: "abiz_union_hub", displayName: "Union Hub" }))
+      }));
+      ({ PlModernReport } = loadRibbonFresh());
+      expect(await PlModernReport.CanShowReportButton()).toBe(true);
 
       Xrm.Utility.getGlobalContext = vi.fn(() => ({
         getCurrentAppProperties: vi.fn(async () => { throw new Error("No app"); })

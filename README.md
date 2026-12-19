@@ -63,7 +63,7 @@ Install **`ModernReportViewer`** once and your users are back to work immediatel
 
 | Setting | Default | What It Controls |
 | :--- | :---: | :--- |
-| **Allowed App Unique Names**<br>`pl_modern_report_allowed_apps` | *(Empty = All apps)* | Limit Modern Report Viewer to specific Model-Driven Apps (separate multiple app unique names with `,`, `;`, or new lines — e.g., `saleshub,customerservicehub`). |
+| **Allowed App Names**<br>`pl_modern_report_allowed_apps` | *(Empty = All apps)* | Limit Modern Report Viewer to specific Model-Driven Apps by Unique Name **or** Display Name (separate multiple values with `,`, `;`, or new lines — e.g., `saleshub,Customer Service Hub`). |
 | **Enable 1-Click PDF Download**<br>`pl_modern_report_enable_pdf_download` | **Yes** | Show or hide the **Download PDF** shortcuts in the command bar and viewer toolbar. |
 | **Hide OOB Report Buttons**<br>`pl_modern_report_hide_oob_buttons` | **No** | Turn **Yes** to hide legacy *Run Report* / *Edit Default Filter* buttons (and redirect clicking a report name in the *Reports* area straight to Modern Report Viewer) in allowed apps. Turn **No** anytime to restore default buttons. |
 

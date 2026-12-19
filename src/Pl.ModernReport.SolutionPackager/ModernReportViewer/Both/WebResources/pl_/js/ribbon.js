@@ -146,8 +146,10 @@ var PlModernReport = (function () {
     if (!cfg.allowedApps || cfg.allowedApps.length === 0) return true;
     try {
       const app = await getXrm().Utility.getGlobalContext().getCurrentAppProperties();
-      const current = String(app?.uniqueName || "").trim().toLowerCase();
-      return cfg.allowedApps.includes(current);
+      const currentUnique = String(app?.uniqueName || "").trim().toLowerCase();
+      const currentDisplay = String(app?.displayName || "").trim().toLowerCase();
+      return (currentUnique.length > 0 && cfg.allowedApps.includes(currentUnique))
+        || (currentDisplay.length > 0 && cfg.allowedApps.includes(currentDisplay));
     } catch {
       return true;
     }

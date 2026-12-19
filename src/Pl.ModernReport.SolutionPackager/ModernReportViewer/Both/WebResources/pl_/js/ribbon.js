@@ -52,7 +52,6 @@ var PlModernReport = (function () {
 
   function parseBooleanFlag(rawVal, defaultVal) {
     const s = String(rawVal ?? "").trim().toLowerCase();
-    if (!s) return defaultVal;
     if (s === "no" || s === "false" || s === "0") return false;
     if (s === "yes" || s === "true" || s === "1") return true;
     return defaultVal;
@@ -132,7 +131,7 @@ var PlModernReport = (function () {
       // Instant 0ms return from localStorage; quietly refresh once per page session in background
       if (!_configRefreshStarted) {
         _configRefreshStarted = true;
-        fetchConfigFromDataverse().catch(() => {});
+        fetchConfigFromDataverse();
       }
       return stored;
     }
@@ -239,7 +238,6 @@ var PlModernReport = (function () {
   }
 
   function buildCrmFilter(defaultFilterXml, targetEntity, primaryIdAttr, ids, mode) {
-    if (!defaultFilterXml || !defaultFilterXml.trim()) return "";
     const xmlDoc = new DOMParser().parseFromString(defaultFilterXml, "text/xml");
     if (xmlDoc.querySelector("parsererror")) {
       throw new Error("Invalid report defaultfilter XML.");
@@ -366,7 +364,6 @@ var PlModernReport = (function () {
   }
 
   function parseReportFilter(defaultFilterXml) {
-    if (!defaultFilterXml || !defaultFilterXml.trim()) return null;
     const xmlDoc = new DOMParser().parseFromString(defaultFilterXml, "text/xml");
     if (xmlDoc.querySelector("parsererror")) return null;
     const reportEntities = Array.from(xmlDoc.getElementsByTagName("ReportEntity"));
@@ -471,7 +468,7 @@ var PlModernReport = (function () {
       return;
     }
 
-    const cfg = _cachedConfig || await loadConfig();
+    const cfg = await loadConfig();
     const queryObj = {
       reportId,
       entity: entityName,
@@ -612,7 +609,7 @@ var PlModernReport = (function () {
         await openViewer(reportId, entityName, ids, runMode);
         return;
       }
-      throw lastError || new Error("Unable to download report PDF.");
+      throw lastError;
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       await xrm.Navigation.openAlertDialog({
@@ -721,7 +718,7 @@ var PlModernReport = (function () {
       // Stale-While-Revalidate: always populate synchronously to avoid UCI overflow menu getting stuck on "Loading..."
       commandProperties.PopulationXML = buildMenuXml(commandProperties, resolvedEntity, cached.reports, mode, selCount);
       if (cached.expiresAt <= Date.now()) {
-        getReportsForEntity(resolvedEntity, mode, true).catch(() => {});
+        getReportsForEntity(resolvedEntity, mode, true);
       }
       return;
     }
@@ -787,7 +784,6 @@ var PlModernReportFilterDialog = (function () {
 
   function onLoad(executionContext) {
     const formContext = executionContext.getFormContext();
-    const reportName = String(formContext.getAttribute("pl_report_name")?.getValue() || "Modern Report Viewer");
     const count = Math.max(0, Math.min(MAX_SLOTS, Number(formContext.getAttribute("pl_filter_count")?.getValue() || 0)));
 
     const subCtrl = formContext.getControl("pl_header_subtitle");
@@ -847,3 +843,7 @@ var PlModernReportFilterDialog = (function () {
     OnCancel: onCancel
   };
 })();
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { PlModernReport, PlModernReportFilterDialog };
+}

@@ -1,0 +1,56 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<RibbonDiffXml xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <CustomActions>
+    <CustomAction Id="devkit.report.RunModernReport.HomepageGrid.CustomAction" Location="Mscrm.HomepageGrid.report.MainTab.Actions.Controls._children" Sequence="2">
+      <CommandUIDefinition>
+        <Button Command="devkit.report.RunModernReport.HomepageGrid.Command" Id="devkit.report.RunModernReport.HomepageGrid.Button" LabelText="$LocLabels:devkit.report.RunModernReport.HomepageGrid.Button.LabelText" Sequence="2" TemplateAlias="isv" ToolTipTitle="$LocLabels:devkit.report.RunModernReport.HomepageGrid.Button.ToolTipTitle" ToolTipDescription="$LocLabels:devkit.report.RunModernReport.HomepageGrid.Button.ToolTipDescription" Image16by16="$webresource:pl_/images/report.svg" Image32by32="$webresource:pl_/images/report.svg" ModernImage="$webresource:pl_/images/report.svg" />
+      </CommandUIDefinition>
+    </CustomAction>
+  </CustomActions>
+  <Templates>
+    <RibbonTemplates Id="Mscrm.Templates"></RibbonTemplates>
+  </Templates>
+  <CommandDefinitions>
+    <CommandDefinition Id="devkit.report.RunModernReport.HomepageGrid.Command">
+      <EnableRules>
+        <EnableRule Id="devkit.report.RunModernReport.HomepageGrid.EnableRuleSelectCount" Order="1" />
+        <EnableRule Id="devkit.report.RunModernReport.HomepageGrid.EnableRule" Order="2" />
+      </EnableRules>
+      <DisplayRules />
+      <Actions>
+        <JavaScriptFunction FunctionName="PlModernReport.RunSelectedReport" Library="$webresource:pl_/js/ribbon.js">
+          <CrmParameter Value="SelectedControlSelectedItemIds" />
+        </JavaScriptFunction>
+      </Actions>
+    </CommandDefinition>
+  </CommandDefinitions>
+  <RuleDefinitions>
+    <TabDisplayRules />
+    <DisplayRules />
+    <EnableRules>
+      <EnableRule Id="devkit.report.RunModernReport.HomepageGrid.EnableRule">
+        <CustomRule FunctionName="PlModernReport.CanShowReportButton" Library="$webresource:pl_/js/ribbon.js" />
+      </EnableRule>
+      <EnableRule Id="devkit.report.RunModernReport.HomepageGrid.EnableRuleSelectCount">
+        <SelectionCountRule Minimum="1" Maximum="1" />
+      </EnableRule>
+    </EnableRules>
+  </RuleDefinitions>
+  <LocLabels>
+    <LocLabel Id="devkit.report.RunModernReport.HomepageGrid.Button.LabelText">
+      <Titles>
+        <Title description="Run Modern Report" languagecode="1033" />
+      </Titles>
+    </LocLabel>
+    <LocLabel Id="devkit.report.RunModernReport.HomepageGrid.Button.ToolTipDescription">
+      <Titles>
+        <Title description="Run the selected report using Modern Report Viewer (Chrome 158+ / Edge 159+ compatible)." languagecode="1033" />
+      </Titles>
+    </LocLabel>
+    <LocLabel Id="devkit.report.RunModernReport.HomepageGrid.Button.ToolTipTitle">
+      <Titles>
+        <Title description="Run Modern Report" languagecode="1033" />
+      </Titles>
+    </LocLabel>
+  </LocLabels>
+</RibbonDiffXml>

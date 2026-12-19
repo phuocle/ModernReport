@@ -4,6 +4,16 @@
     ],
     "Reports": [
         {
+            "File": "\\.devkit\\test-reports\\Test Account Report (3 Pre-Filters).rdl",
+            "ReportId": "1f2559a1-69fb-f111-a2ce-000d3a81ed56",
+            "ReportName": "Test Account Report (3 Pre-Filters)",
+            "ReportFileName": "Test Account Report (3 Pre-Filters).rdl",
+            "LanguageCode": 1033,
+            "Language": "English",
+            "IsManaged": false,
+            "DisplayReportName": "Test Account Report (3 Pre-Filters) (Test Account Report (3 Pre-Filters).rdl) - English"
+        },
+        {
             "File": "\\.devkit\\test-reports\\Test Account Report (No Pre-Filter).rdl",
             "ReportId": "42386737-55fb-f111-a2ce-000d3a81ed56",
             "ReportName": "Test Account Report (No Pre-Filter)",

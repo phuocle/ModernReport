@@ -2,7 +2,7 @@
 - **Tests & Browser**: Never run tests or open/use a browser unless explicitly requested (including for post-change verification or skill/tool recommendations).
 - **No `.env` Access**: Strictly NEVER read `.env` (directly or via scripts) to call Dataverse/APIs as a workaround. Wanting to read `.env` is a signal that `devkit_mcp` does not support the required capability yet — stop immediately, report what is unsupported to mr Phuoc, and provide a copyable prompt so mr Phuoc can implement that missing MCP feature.
 - **Dataverse** (`pl_modern_report_viewer` — Modern Report Viewer)
-  - Read metadata/XML live via MCP; do not read `Pl.ModernReport.SolutionPackager` directly unless `Extract-Both.bat` was run first or confirmed by the user.
+  - Read metadata/XML live via MCP; do not read `Pl.ModernReport.SolutionPackager` directly unless `Extract-Modern-Report-Viewer.bat` was run first or confirmed by the user.
   - Use `snake_case` for all `logicalname`/`schemaname`; re-read created metadata to verify, otherwise report an MCP bug.
 - **Deploy**: Use existing `.bat` scripts / skills `report-deploy-webresource`; do not reinvent.
 - **DevKit CLI**: use to create new projects/items. `devkit new-project --help` and `devkit new-item --help` is your best friend

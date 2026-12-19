@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "devkit": {
+    "modern-report": {
       "command": "devkit",
       "args": [
         "mcp",

@@ -4,7 +4,7 @@
 
     [switch]$SkipGenerate,
 
-    [string]$EntitiesDir = (Join-Path (Resolve-Path (Join-Path $PSScriptRoot "..\..\..\..")).Path "Pl.ModernReport.WebResource\entities")
+    [string]$EntitiesDir = (Join-Path (Resolve-Path (Join-Path $PSScriptRoot "..\..\..\..")).Path "src\Pl.ModernReport.WebResource\entities")
 )
 
 $ErrorActionPreference = "Stop"

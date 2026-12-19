@@ -1,13 +1,13 @@
 ---
 name: report-deploy-webresource
-description: Regenerate *.form.js / *.webapi.js (and *.d.ts), minify + merge them into Entities.form.min.js and Entities.webapi.min.js, and deploy all WebResources (Pl.ModernReport.WebResource) to Dataverse solution pl_modern_report using DynamicsCrm.DevKit CLI. Use when the user asks to generate form.js/webapi.js, merge entity webresources, deploy webresources, push JS/HTML/CSS/images, after editing any entity form, or calls /report-deploy-webresource.
+description: Regenerate *.form.js / *.webapi.js (and *.d.ts), minify + merge them into Entities.form.min.js and Entities.webapi.min.js, and deploy all WebResources (src/Pl.ModernReport.WebResource) to Dataverse solution ModernReportViewer using DynamicsCrm.DevKit CLI. Use when the user asks to generate form.js/webapi.js, merge entity webresources, deploy webresources, push JS/HTML/CSS/images, after editing any entity form, or calls /report-deploy-webresource.
 ---
 
 # Report Deploy WebResource
 
-All-in-one workflow to keep **WebResources (`Pl.ModernReport.WebResource`)** up to date and deployed to Dataverse (solution `pl_modern_report`):
-1. Regenerates `*.form.js` / `*.webapi.js` (and `*.d.ts`) via `DynamicsCrm.DevKit.Cli` and minifies + merges them into `Entities.form.min.js` and `Entities.webapi.min.js` under `Pl.ModernReport.WebResource\entities\`.
-2. Deploys and publishes all WebResources via `Pl.ModernReport.WebResource\deploy.debug.bat`.
+All-in-one workflow to keep **WebResources (`src\Pl.ModernReport.WebResource`)** up to date and deployed to Dataverse (solution `ModernReportViewer`):
+1. Regenerates `*.form.js` / `*.webapi.js` (and `*.d.ts`) via `DynamicsCrm.DevKit.Cli` and minifies + merges them into `Entities.form.min.js` and `Entities.webapi.min.js` under `src\Pl.ModernReport.WebResource\entities\` (when entity JS files exist).
+2. Deploys and publishes all WebResources via `src\Pl.ModernReport.WebResource\deploy.debug.bat`.
 
 ## When to Use
 
@@ -18,7 +18,7 @@ All-in-one workflow to keep **WebResources (`Pl.ModernReport.WebResource`)** up 
 ## Prerequisites
 
 - `devkit` (`DynamicsCrm.DevKit.Cli`) and `devkit-tool` (`DynamicsCrm.DevKit.Tool`) installed and configured for the target Dataverse environment.
-- `DynamicsCrm.DevKit.Cli.json` at the repository root defines `JS-FORM`, `JS-WEBAPI`, and `webresources` (`DEBUG` profile targeting `pl_modern_report`).
+- `src\DynamicsCrm.DevKit.Cli.json` defines `JS-FORM`, `JS-WEBAPI`, and `webresources` (`DEBUG` profile targeting `ModernReportViewer`).
 
 ## Procedure (Follow in Order)
 
@@ -45,10 +45,10 @@ Run `.agents\skills\report-deploy-webresource\scripts\gen-and-merge.ps1` from th
 
 ### Step 2: Deploy & Publish All WebResources
 
-Run `Pl.ModernReport.WebResource\deploy.debug.bat` from inside `Pl.ModernReport.WebResource\`:
+Run `src\Pl.ModernReport.WebResource\deploy.debug.bat` from inside `src\Pl.ModernReport.WebResource\`:
 - Uploads & updates all included WebResources (`css`, `entities/*.js`, `Entities.form.min.js`, `Entities.webapi.min.js`, `html`, `images`, `js`, `lib`, `resources`), syncs dependencies, and automatically **Publishes WebResources**:
 ```powershell
-Push-Location "Pl.ModernReport.WebResource"
+Push-Location "src\Pl.ModernReport.WebResource"
 try {
     cmd /c "deploy.debug.bat"
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -56,7 +56,7 @@ try {
     Pop-Location
 }
 ```
-*(Equivalent to running `devkit webresource --json "DynamicsCrm.DevKit.Cli.json" --profile "DEBUG"` inside `Pl.ModernReport.WebResource\`.)*
+*(Equivalent to running `devkit webresource --json "DynamicsCrm.DevKit.Cli.json" --profile "DEBUG"` inside `src\Pl.ModernReport.WebResource\`.)*
 
 ### Step 3: Verify & Report
 

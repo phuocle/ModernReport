@@ -23,6 +23,57 @@
         </JavaScriptFunction>
       </Actions>
     </CommandDefinition>
+    <CommandDefinition Id="Mscrm.EditDefaultFilter">
+      <EnableRules>
+        <EnableRule Id="Mscrm.SelectionCountAtLeastOne" />
+        <EnableRule Id="Mscrm.VisualizationPaneNotMaximized" />
+        <EnableRule Id="Mscrm.SelectionCountExactlyOne" />
+        <EnableRule Id="Mscrm.NotOffline" />
+        <EnableRule Id="Mscrm.ShowOnNonModernAndModernIfAllowed" />
+        <EnableRule Id="pl.ModernReport.ShowOobRule" />
+      </EnableRules>
+      <DisplayRules>
+        <DisplayRule Id="Mscrm.WriteSelectedEntityPermission" />
+        <DisplayRule Id="Mscrm.HideForTabletExperience" />
+      </DisplayRules>
+      <Actions>
+        <JavaScriptFunction FunctionName="XrmCore.Commands.RunReport.editReportFilter" Library="$webresource:Main_system_library.js">
+          <CrmParameter Value="SelectedControl" />
+          <CrmParameter Value="SelectedControlSelectedItemReferences" />
+        </JavaScriptFunction>
+      </Actions>
+    </CommandDefinition>
+    <CommandDefinition Id="Mscrm.OpenRecordItem">
+      <EnableRules>
+        <EnableRule Id="Mscrm.Disabled" />
+      </EnableRules>
+      <DisplayRules />
+      <Actions>
+        <JavaScriptFunction FunctionName="isNaN" Library="$webresource:pl_/js/ribbon.js" />
+        <JavaScriptFunction FunctionName="PlModernReport.OpenReportRecordItem" Library="$webresource:pl_/js/ribbon.js">
+          <CrmParameter Value="SelectedControl" />
+          <CrmParameter Value="SelectedControlSelectedItemReferences" />
+        </JavaScriptFunction>
+      </Actions>
+    </CommandDefinition>
+    <CommandDefinition Id="Mscrm.RunReportReport">
+      <EnableRules>
+        <EnableRule Id="Mscrm.SelectionCountAtLeastOne" />
+        <EnableRule Id="Mscrm.VisualizationPaneNotMaximized" />
+        <EnableRule Id="Mscrm.SelectionCountExactlyOne" />
+        <EnableRule Id="Mscrm.ShowOnNonModernAndModernIfAllowed" />
+        <EnableRule Id="pl.ModernReport.ShowOobRule" />
+      </EnableRules>
+      <DisplayRules>
+        <DisplayRule Id="Mscrm.HideForTabletExperience" />
+      </DisplayRules>
+      <Actions>
+        <JavaScriptFunction FunctionName="XrmCore.Commands.RunReport.viewReport" Library="$webresource:Main_system_library.js">
+          <CrmParameter Value="SelectedControl" />
+          <CrmParameter Value="SelectedControlSelectedItemReferences" />
+        </JavaScriptFunction>
+      </Actions>
+    </CommandDefinition>
   </CommandDefinitions>
   <RuleDefinitions>
     <TabDisplayRules />
@@ -33,6 +84,10 @@
       </EnableRule>
       <EnableRule Id="devkit.report.RunModernReport.HomepageGrid.EnableRuleSelectCount">
         <SelectionCountRule Minimum="1" Maximum="1" />
+      </EnableRule>
+      <EnableRule Id="pl.ModernReport.ShowOobRule">
+        <CustomRule FunctionName="isNaN" Library="$webresource:pl_/js/ribbon.js" Default="true" />
+        <CustomRule FunctionName="PlModernReport.ShowOobReportButton" Library="$webresource:pl_/js/ribbon.js" Default="true" />
       </EnableRule>
     </EnableRules>
   </RuleDefinitions>

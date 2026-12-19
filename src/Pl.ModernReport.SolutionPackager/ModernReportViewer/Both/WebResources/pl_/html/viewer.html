@@ -631,12 +631,15 @@
 
         const canVisualFilter = Boolean(getParentXrm()?.Navigation?.openDialog);
         if (state.hasPreFilter) {
-          elModeSeg.style.display = "inline-flex";
+          const hasRecords = recordIds.length > 0;
+          elModeSeg.style.display = hasRecords ? "inline-flex" : "none";
           btnEditFilter.style.display = canVisualFilter ? "inline-flex" : "none";
-          btnSelected.textContent = recordIds.length > 0 ? `Selected (${recordIds.length})` : "Selected";
-          btnSelected.disabled = recordIds.length === 0;
-          btnSelected.classList.toggle("active", currentMode === "selected");
-          btnAll.classList.toggle("active", currentMode === "all");
+          if (hasRecords) {
+            btnSelected.textContent = `Selected (${recordIds.length})`;
+            btnSelected.disabled = false;
+            btnSelected.classList.toggle("active", currentMode === "selected");
+            btnAll.classList.toggle("active", currentMode === "all");
+          }
         } else {
           elModeSeg.style.display = "none";
           btnEditFilter.style.display = "none";

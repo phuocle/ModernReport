@@ -86,7 +86,7 @@
             <columns>
               <column width="100%">
                 <sections>
-                  <section id="{75E1FAFB-2522-4C50-93B2-0256239D2A63}" name="pl_sec_filters" labelwidth="115" showlabel="true" visible="true" celllabelalignment="Left" celllabelposition="Top">
+                  <section id="{75E1FAFB-2522-4C50-93B2-0256239D2A63}" name="pl_sec_filters" labelwidth="115" showlabel="false" visible="true" celllabelalignment="Left" celllabelposition="Top">
                     <labels>
                       <label description="Filters" languagecode="1033" />
                     </labels>

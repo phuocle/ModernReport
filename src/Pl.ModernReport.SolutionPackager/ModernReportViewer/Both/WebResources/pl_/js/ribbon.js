@@ -10,6 +10,8 @@ var PlModernReport = (function () {
   const MAX_FILTER_SLOTS = 5;
   const ENV_ALLOWED_APPS = "pl_modern_report_allowed_apps";
   const ENV_ENABLE_PDF = "pl_modern_report_enable_pdf_download";
+  const ENV_HIDE_OOB = "pl_modern_report_hide_oob_buttons";
+  const CONFIG_STORAGE_KEY = "pl_mr_env_cfg_v1";
   const FORM_RUN_CMD = "pl.App.ModernReports.Form.Run.Command";
   const GRID_RUN_CMD = "pl.App.ModernReports.Grid.Run.Command";
   const CACHE_TTL_MS = 5 * 60 * 1000;
@@ -19,7 +21,8 @@ var PlModernReport = (function () {
   const _itemActionMap = new Map();
   const _reportMetaMap = new Map();
   let _configPromise = null;
-  let _cachedConfig = { allowedApps: [], enablePdfDownload: true };
+  let _configRefreshStarted = false;
+  let _cachedConfig = readConfigFromStorage() || { allowedApps: [], enablePdfDownload: true, hideOobButtons: false };
 
   function getXrm() {
     // @ts-ignore
@@ -55,43 +58,87 @@ var PlModernReport = (function () {
     return defaultVal;
   }
 
-  async function loadConfig() {
-    if (_configPromise) return _configPromise;
-    _configPromise = (async () => {
-      const cfg = { allowedApps: [], enablePdfDownload: true };
-      try {
-        const xrm = getXrm();
-        const fetchXml = [
-          '<fetch no-lock="true">',
-          '  <entity name="environmentvariabledefinition">',
-          '    <attribute name="schemaname" />',
-          '    <attribute name="defaultvalue" />',
-          '    <filter type="or">',
-          `      <condition attribute="schemaname" operator="eq" value="${ENV_ALLOWED_APPS}" />`,
-          `      <condition attribute="schemaname" operator="eq" value="${ENV_ENABLE_PDF}" />`,
-          '    </filter>',
-          '    <link-entity name="environmentvariablevalue" from="environmentvariabledefinitionid" to="environmentvariabledefinitionid" link-type="outer" alias="val">',
-          '      <attribute name="value" />',
-          '    </link-entity>',
-          '  </entity>',
-          '</fetch>'
-        ].join("");
-        const res = await xrm.WebApi.retrieveMultipleRecords("environmentvariabledefinition", `?fetchXml=${encodeURIComponent(fetchXml)}`);
-        for (const row of (res?.entities || [])) {
-          const schema = String(row.schemaname || "").toLowerCase();
-          const rawVal = String(row["val.value"] ?? row.defaultvalue ?? "").trim();
-          if (schema === ENV_ALLOWED_APPS && rawVal) {
-            cfg.allowedApps = rawVal.split(/[,;\r\n]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
-          } else if (schema === ENV_ENABLE_PDF && rawVal) {
-            cfg.enablePdfDownload = parseBooleanFlag(rawVal, true);
-          }
+  function readConfigFromStorage() {
+    try {
+      const raw = localStorage.getItem(CONFIG_STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.allowedApps)) return null;
+      return {
+        allowedApps: parsed.allowedApps,
+        enablePdfDownload: typeof parsed.enablePdfDownload === "boolean" ? parsed.enablePdfDownload : true,
+        hideOobButtons: typeof parsed.hideOobButtons === "boolean" ? parsed.hideOobButtons : false
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  function writeConfigToStorage(cfg) {
+    try {
+      localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify({
+        allowedApps: Array.isArray(cfg.allowedApps) ? cfg.allowedApps : [],
+        enablePdfDownload: Boolean(cfg.enablePdfDownload),
+        hideOobButtons: Boolean(cfg.hideOobButtons),
+        ts: Date.now()
+      }));
+    } catch {}
+  }
+
+  async function fetchConfigFromDataverse() {
+    const cfg = { allowedApps: [], enablePdfDownload: true, hideOobButtons: false };
+    try {
+      const xrm = getXrm();
+      const fetchXml = [
+        '<fetch no-lock="true">',
+        '  <entity name="environmentvariabledefinition">',
+        '    <attribute name="schemaname" />',
+        '    <attribute name="defaultvalue" />',
+        '    <filter type="or">',
+        `      <condition attribute="schemaname" operator="eq" value="${ENV_ALLOWED_APPS}" />`,
+        `      <condition attribute="schemaname" operator="eq" value="${ENV_ENABLE_PDF}" />`,
+        `      <condition attribute="schemaname" operator="eq" value="${ENV_HIDE_OOB}" />`,
+        '    </filter>',
+        '    <link-entity name="environmentvariablevalue" from="environmentvariabledefinitionid" to="environmentvariabledefinitionid" link-type="outer" alias="val">',
+        '      <attribute name="value" />',
+        '    </link-entity>',
+        '  </entity>',
+        '</fetch>'
+      ].join("");
+      const res = await xrm.WebApi.retrieveMultipleRecords("environmentvariabledefinition", `?fetchXml=${encodeURIComponent(fetchXml)}`);
+      for (const row of (res?.entities || [])) {
+        const schema = String(row.schemaname || "").toLowerCase();
+        const rawVal = String(row["val.value"] ?? row.defaultvalue ?? "").trim();
+        if (schema === ENV_ALLOWED_APPS && rawVal) {
+          cfg.allowedApps = rawVal.split(/[,;\r\n]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
+        } else if (schema === ENV_ENABLE_PDF && rawVal) {
+          cfg.enablePdfDownload = parseBooleanFlag(rawVal, true);
+        } else if (schema === ENV_HIDE_OOB && rawVal) {
+          cfg.hideOobButtons = parseBooleanFlag(rawVal, false);
         }
-      } catch {
-        // Default: enabled in all apps, 1-Click PDF enabled
       }
       _cachedConfig = cfg;
-      return cfg;
-    })();
+      writeConfigToStorage(cfg);
+    } catch {
+      // Keep existing cached/default config on transient failure
+    }
+    return _cachedConfig;
+  }
+
+  async function loadConfig() {
+    const stored = readConfigFromStorage();
+    if (stored) {
+      _cachedConfig = stored;
+      // Instant 0ms return from localStorage; quietly refresh once per page session in background
+      if (!_configRefreshStarted) {
+        _configRefreshStarted = true;
+        fetchConfigFromDataverse().catch(() => {});
+      }
+      return stored;
+    }
+    if (_configPromise) return _configPromise;
+    _configRefreshStarted = true;
+    _configPromise = fetchConfigFromDataverse().finally(() => { _configPromise = null; });
     return _configPromise;
   }
 
@@ -610,6 +657,33 @@ var PlModernReport = (function () {
     return await isAllowedInCurrentApp();
   }
 
+  async function showOobReportButton() {
+    const cfg = await loadConfig();
+    if (!cfg.hideOobButtons) return true;
+    const allowed = await isAllowedInCurrentApp();
+    return !allowed;
+  }
+
+  async function openReportRecordItem(selectedControl, selectedItemReferences) {
+    const cfg = await loadConfig();
+    const allowed = await isAllowedInCurrentApp();
+    if (cfg.hideOobButtons && allowed) {
+      const firstRef = Array.isArray(selectedItemReferences) ? selectedItemReferences[0] : selectedItemReferences;
+      const targetId = cleanGuid(firstRef?.Id || firstRef?.id || firstRef);
+      if (targetId) {
+        await runSelectedReport([targetId]);
+        return;
+      }
+    }
+    try {
+      // @ts-ignore
+      const xrmCore = typeof XrmCore !== "undefined" ? XrmCore : window.parent?.XrmCore;
+      if (xrmCore?.Commands?.RunReport?.openRecordItem) {
+        return xrmCore.Commands.RunReport.openRecordItem(selectedControl, selectedItemReferences);
+      }
+    } catch {}
+  }
+
   async function runSelectedReport(selectedIds) {
     const targetId = cleanGuid(Array.isArray(selectedIds) ? selectedIds[0] : selectedIds);
     if (!targetId) return;
@@ -670,7 +744,7 @@ var PlModernReport = (function () {
     const rawEntity = String(entityName || control?.data?.entity?.getEntityName?.() || control?.getEntityName?.() || "").trim().toLowerCase();
     const resolvedEntity = rawEntity === "report" ? "" : rawEntity;
     let ids = [];
-    if (runMode === "selected" && resolvedEntity) {
+    if (resolvedEntity) {
       if (surface === "main_grid") {
         ids = (Array.isArray(selectedIds) ? selectedIds : []).map(cleanGuid).filter(Boolean);
       } else {
@@ -700,7 +774,9 @@ var PlModernReport = (function () {
     Populate: populate,
     Click: click,
     CanShowReportButton: canShowReportButton,
-    RunSelectedReport: runSelectedReport
+    RunSelectedReport: runSelectedReport,
+    ShowOobReportButton: showOobReportButton,
+    OpenReportRecordItem: openReportRecordItem
   };
 })();
 

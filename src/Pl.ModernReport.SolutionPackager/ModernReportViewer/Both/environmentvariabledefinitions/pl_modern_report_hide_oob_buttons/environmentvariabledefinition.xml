@@ -1,0 +1,14 @@
+<environmentvariabledefinition schemaname="pl_modern_report_hide_oob_buttons">
+  <defaultvalue>no</defaultvalue>
+  <description default="When set to Yes, hides the legacy OOB Run Report (Form, Grid, Reports Area) and Edit Default Filter buttons in allowed apps. Defaults to No (opt-in).">
+    <label description="When set to Yes, hides the legacy OOB Run Report (Form, Grid, Reports Area) and Edit Default Filter buttons in allowed apps. Defaults to No (opt-in)." languagecode="1033" />
+  </description>
+  <displayname default="Modern Report Viewer - Hide OOB Report Buttons">
+    <label description="Modern Report Viewer - Hide OOB Report Buttons" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000002</type>
+</environmentvariabledefinition>

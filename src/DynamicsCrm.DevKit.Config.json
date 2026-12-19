@@ -1,0 +1,34 @@
+﻿{
+    "WebResources": [
+        {
+            "File": "\\Pl.ModernReport.WebResource\\html\\viewer.html",
+            "WebResource": "pl_/html/viewer.html",
+            "WebResourceId": "f6c9b4f0-53fb-f111-a2ce-70a8a5046113",
+            "IsManaged": false,
+            "DisplayWebResourceName": "pl_/html/viewer.html",
+            "SolutionUniqueName": "ModernReportViewer"
+        },
+        {
+            "File": "\\Pl.ModernReport.WebResource\\images\\report.svg",
+            "WebResource": "pl_/images/report.svg",
+            "WebResourceId": "f9c9b4f0-53fb-f111-a2ce-70a8a5046113",
+            "IsManaged": false,
+            "DisplayWebResourceName": "pl_/images/report.svg",
+            "SolutionUniqueName": "ModernReportViewer"
+        },
+        {
+            "File": "\\Pl.ModernReport.WebResource\\js\\ribbon.js",
+            "WebResource": "pl_/js/ribbon.js",
+            "WebResourceId": "fcc9b4f0-53fb-f111-a2ce-70a8a5046113",
+            "IsManaged": false,
+            "DisplayWebResourceName": "pl_/js/ribbon.js",
+            "SolutionUniqueName": "ModernReportViewer"
+        }
+    ],
+    "Reports": [
+        
+    ],
+    "CustomTemplates": [
+        
+    ]
+}

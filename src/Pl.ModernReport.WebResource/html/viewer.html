@@ -230,8 +230,35 @@
       const ctxKey = String(params.get("ctxKey") || "").trim();
       if (!rawIds && ctxKey) {
         try {
-          rawIds = sessionStorage.getItem(ctxKey) || "";
+          // Prune expired pl_mr_* entries opportunistically
+          const now = Date.now();
+          for (let i = localStorage.length - 1; i >= 0; i--) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith("pl_mr_") && k !== ctxKey) {
+              try {
+                const parsed = JSON.parse(localStorage.getItem(k) || "");
+                if (parsed && parsed.exp && parsed.exp < now) localStorage.removeItem(k);
+              } catch {
+                localStorage.removeItem(k);
+              }
+            }
+          }
+          const stored = localStorage.getItem(ctxKey);
+          if (stored) {
+            localStorage.removeItem(ctxKey);
+            try {
+              const parsed = JSON.parse(stored);
+              rawIds = String(parsed?.ids || "");
+            } catch {
+              rawIds = stored;
+            }
+          }
         } catch {}
+        if (!rawIds) {
+          try {
+            rawIds = sessionStorage.getItem(ctxKey) || "";
+          } catch {}
+        }
       }
       const recordIds = rawIds
         .split(",")
@@ -295,6 +322,40 @@
         return null;
       }
 
+      function tryGetLiveFramePdfExportUrl(origin, safeBaseName) {
+        try {
+          const frameDoc = rsFrame.contentDocument;
+          if (!frameDoc) return null;
+          const html = frameDoc.documentElement ? frameDoc.documentElement.innerHTML : "";
+          if (!html) return null;
+          return extractReportPdfExportUrl(html, origin, safeBaseName);
+        } catch {
+          return null;
+        }
+      }
+
+      async function fetchAndSavePdf(exportUrl, safeBaseName) {
+        const pdfRes = await fetch(exportUrl, { credentials: "same-origin" });
+        const ct = String(pdfRes.headers.get("content-type") || "").toLowerCase();
+        if (!pdfRes.ok || (!ct.includes("pdf") && !ct.includes("octet-stream"))) {
+          throw new Error(`PDF export failed (HTTP ${pdfRes.status}, content-type: ${ct || "unknown"}).`);
+        }
+
+        const blob = await pdfRes.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        try {
+          const a = document.createElement("a");
+          a.href = blobUrl;
+          a.download = `${safeBaseName}.pdf`;
+          a.style.display = "none";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        } finally {
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+        }
+      }
+
       async function downloadCurrentPdf() {
         if (!state) return;
         const safeBaseName = sanitizePdfFileName(state.report.name || "Report");
@@ -302,6 +363,18 @@
         btnDownloadPdf.disabled = true;
         showLoading(`Exporting "${safeBaseName}.pdf"...`);
         try {
+          // Fast path: reuse live same-origin SSRS session from rsFrame (preserves user-entered parameters & drill-downs)
+          const liveExportUrl = tryGetLiveFramePdfExportUrl(origin, safeBaseName);
+          if (liveExportUrl) {
+            try {
+              await fetchAndSavePdf(liveExportUrl, safeBaseName);
+              hideLoading();
+              return;
+            } catch {
+              // Session expired or unavailable -> fall back to fresh server render
+            }
+          }
+
           const maxAttempts = 2;
           let lastErr = null;
           for (let attempt = 1; attempt <= maxAttempts; attempt++) {
@@ -357,25 +430,7 @@
               const exportUrl = extractReportPdfExportUrl(rsHtml, origin, safeBaseName);
               if (!exportUrl) throw new Error("Could not extract ExportUrlBase / ReportSession.");
 
-              const pdfRes = await fetch(exportUrl, { credentials: "same-origin" });
-              const ct = String(pdfRes.headers.get("content-type") || "").toLowerCase();
-              if (!pdfRes.ok || (!ct.includes("pdf") && !ct.includes("octet-stream"))) {
-                throw new Error(`PDF export failed (HTTP ${pdfRes.status}, content-type: ${ct || "unknown"}).`);
-              }
-
-              const blob = await pdfRes.blob();
-              const blobUrl = URL.createObjectURL(blob);
-              try {
-                const a = document.createElement("a");
-                a.href = blobUrl;
-                a.download = `${safeBaseName}.pdf`;
-                a.style.display = "none";
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-              } finally {
-                setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
-              }
+              await fetchAndSavePdf(exportUrl, safeBaseName);
               hideLoading();
               return;
             } catch (err) {

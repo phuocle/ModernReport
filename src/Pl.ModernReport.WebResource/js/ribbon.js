@@ -80,7 +80,7 @@ var PlModernReport = (function () {
           const schema = String(row.schemaname || "").toLowerCase();
           const rawVal = String(row["val.value"] ?? row.defaultvalue ?? "").trim();
           if (schema === ENV_ALLOWED_APPS && rawVal) {
-            cfg.allowedApps = rawVal.split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+            cfg.allowedApps = rawVal.split(/[,;\r\n]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
           } else if (schema === ENV_OPEN_MODE && rawVal) {
             cfg.openMode = rawVal.toLowerCase() === "dialog" ? "dialog" : "tab";
           } else if (schema === ENV_ENABLE_PDF && rawVal) {
@@ -129,6 +129,8 @@ var PlModernReport = (function () {
         '    <attribute name="reportid" />',
         '    <attribute name="name" />',
         '    <attribute name="defaultfilter" />',
+        '    <attribute name="reporttypecode" />',
+        '    <attribute name="bodyurl" />',
         '    <filter type="and">',
         '      <condition attribute="parentreportid" operator="null" />',
         '    </filter>',
@@ -150,11 +152,14 @@ var PlModernReport = (function () {
       const res = await xrm.WebApi.retrieveMultipleRecords("report", `?fetchXml=${encodeURIComponent(fetchXml)}`);
       const reports = (res?.entities || [])
         .map(r => {
+          const typeCode = Number(r.reporttypecode ?? 1);
           const item = {
             id: cleanGuid(r.reportid),
             name: String(r.name || "Report"),
             defaultfilter: String(r.defaultfilter || ""),
             hasPreFilter: Boolean(r.defaultfilter && String(r.defaultfilter).trim().length > 0),
+            reportTypeCode: Number.isFinite(typeCode) ? typeCode : 1, // 1=SSRS, 2=Other File, 3=Web Link
+            bodyUrl: String(r.bodyurl || "").trim(),
             etc,
             pk
           };
@@ -285,25 +290,38 @@ var PlModernReport = (function () {
     }
 
     if (_cachedConfig.enablePdfDownload) {
-      const pdfMode = hasSelection ? "selected" : "all";
-      const pdfSecTitle = !hasSelection
-        ? "Download PDF (All Records)"
-        : (isGrid ? `Download PDF (Selected: ${selectedCount})` : "Download PDF (Current Record)");
-      const pdfBtns = reports.map((r, idx) => {
-        const val = `${r.id}|${pdfMode}|pdf`;
-        const ctrlId = `${prefix}.Pdf.${idx}.${r.id.replace(/-/g, "")}`;
-        _itemActionMap.set(ctrlId, val);
-        const label = escapeXml(`${r.name} (PDF)`);
-        const tip = escapeXml(`Click to download PDF: ${r.name}`);
-        return `<Button Id="${ctrlId}" Command="${escapeXml(scopedCmd)}" CommandValueId="${escapeXml(val)}" LabelText="${label}" ToolTipTitle="${label}" ToolTipDescription="${tip}" Image16by16="$webresource:${ICON_WEBRESOURCE}" Image32by32="$webresource:${ICON_WEBRESOURCE}" ModernImage="$webresource:${ICON_WEBRESOURCE}" Sequence="${(idx + 1) * 10}" />`;
-      }).join("");
-      sections.push(`<MenuSection Id="${prefix}.SecPdf" Title="${escapeXml(pdfSecTitle)}" Sequence="30" DisplayMode="Menu16"><Controls Id="${prefix}.CtrlPdf">${pdfBtns}</Controls></MenuSection>`);
+      const ssrsReports = reports.filter(r => r.reportTypeCode === 1);
+      if (ssrsReports.length > 0) {
+        const pdfMode = hasSelection ? "selected" : "all";
+        const pdfSecTitle = !hasSelection
+          ? "Download PDF (All Records)"
+          : (isGrid ? `Download PDF (Selected: ${selectedCount})` : "Download PDF (Current Record)");
+        const pdfBtns = ssrsReports.map((r, idx) => {
+          const val = `${r.id}|${pdfMode}|pdf`;
+          const ctrlId = `${prefix}.Pdf.${idx}.${r.id.replace(/-/g, "")}`;
+          _itemActionMap.set(ctrlId, val);
+          const label = escapeXml(`${r.name} (PDF)`);
+          const tip = escapeXml(`Click to download PDF: ${r.name}`);
+          return `<Button Id="${ctrlId}" Command="${escapeXml(scopedCmd)}" CommandValueId="${escapeXml(val)}" LabelText="${label}" ToolTipTitle="${label}" ToolTipDescription="${tip}" Image16by16="$webresource:${ICON_WEBRESOURCE}" Image32by32="$webresource:${ICON_WEBRESOURCE}" ModernImage="$webresource:${ICON_WEBRESOURCE}" Sequence="${(idx + 1) * 10}" />`;
+        }).join("");
+        sections.push(`<MenuSection Id="${prefix}.SecPdf" Title="${escapeXml(pdfSecTitle)}" Sequence="30" DisplayMode="Menu16"><Controls Id="${prefix}.CtrlPdf">${pdfBtns}</Controls></MenuSection>`);
+      }
     }
 
     return `<Menu Id="${prefix}.Menu">${sections.join("")}</Menu>`;
   }
 
   async function openViewer(reportId, entityName, ids, runMode) {
+    const meta = _reportMetaMap.get(reportId);
+    // Web Link reports (reporttypecode = 3) often block iframe embedding via X-Frame-Options -> open directly in new tab
+    if (meta && meta.reportTypeCode === 3) {
+      const xrm = getXrm();
+      const clientUrl = xrm.Utility.getGlobalContext().getClientUrl().replace(/\/+$/, "");
+      const targetUrl = meta.bodyUrl || `${clientUrl}/crmreports/viewer/viewer.aspx?action=run&id=%7b${encodeURIComponent(reportId)}%7d`;
+      window.open(targetUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
+
     const cfg = _cachedConfig || await loadConfig();
     const queryObj = {
       reportId,
@@ -313,11 +331,17 @@ var PlModernReport = (function () {
     };
     if (ids.length > 20) {
       const ctxKey = `pl_mr_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      const payload = JSON.stringify({ ids: ids.join(","), exp: Date.now() + 10 * 60 * 1000 });
       try {
-        sessionStorage.setItem(ctxKey, ids.join(","));
+        localStorage.setItem(ctxKey, payload);
         queryObj.ctxKey = ctxKey;
       } catch {
-        queryObj.recordIds = ids.join(",");
+        try {
+          sessionStorage.setItem(ctxKey, ids.join(","));
+          queryObj.ctxKey = ctxKey;
+        } catch {
+          queryObj.recordIds = ids.join(",");
+        }
       }
     } else {
       queryObj.recordIds = ids.join(",");

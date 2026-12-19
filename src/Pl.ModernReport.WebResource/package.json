@@ -8,12 +8,17 @@
     "test": "test"
   },
   "scripts": {
-    "check": "tsc -p jsconfig.json --noEmit"
+    "check": "tsc -p jsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
   },
   "author": "",
   "license": "ISC",
   "devDependencies": {
     "@types/xrm": "^9.0.87",
-    "typescript": "^5.9.3"
+    "@vitest/coverage-v8": "^5.1.2",
+    "jsdom": "^31.3.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
   }
 }

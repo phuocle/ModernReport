@@ -8,7 +8,7 @@
     <Descriptions>
       <Description description="A free, open-source Managed Solution that restores Dynamics 365 / Dataverse SSRS reports in Chrome 158+ and Edge 159+ with zero RDL edits — featuring a native multi-table visual Filter Dialog, full-screen Modern Report Viewer, Reports Area integration, and 1-Click PDF Download. Built by Phuoc Le (https://github.com/phuocle/ModernReport)." languagecode="1033" />
     </Descriptions>
-    <Version>1.0.0.2</Version>
+    <Version>1.0.0.3</Version>
     <Managed>2</Managed>
     <Publisher>
       <UniqueName>phuocle</UniqueName>

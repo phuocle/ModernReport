@@ -39,6 +39,11 @@
             <Title LCID="1033" Title="Test_Reports" />
           </Titles>
         </SubArea>
+        <SubArea Id="sa_activitypointer" Entity="activitypointer">
+          <Titles>
+            <Title LCID="1033" Title="Activities" />
+          </Titles>
+        </SubArea>
       </Group>
     </Area>
   </SiteMap>

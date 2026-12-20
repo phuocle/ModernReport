@@ -1,0 +1,36 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Report>
+  <name>Test Activity Report (Pre-Filtered)</name>
+  <defaultfilter>
+    <ReportFilter>
+      <ReportEntity paramname="CRM_FilteredActivityPointer" donotconvert="1">
+        <fetch version="1.0" output-format="xml-platform" mapping="logical" distinct="false">
+          <entity name="activitypointer">
+            <all-attributes />
+            <filter type="and">
+              <condition attribute="modifiedon" operator="last-x-days" value="30" />
+            </filter>
+          </entity>
+        </fetch>
+      </ReportEntity>
+    </ReportFilter>
+  </defaultfilter>
+  <iscustomreport>0</iscustomreport>
+  <filename>Test Activity Report (Pre-Filtered).rdl</filename>
+  <languagecode>1033</languagecode>
+  <reportid>{1f78f199-29fc-f111-a2d0-000d3a81ed56}</reportid>
+  <reporttypecode>1</reporttypecode>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <createdinmajorversion>9</createdinmajorversion>
+  <iscustomizable>1</iscustomizable>
+  <ExportedFileName>/Reports/TestActivityReportPre-Filteredrdl1f78f199-29fc-f111-a2d0-000d3a81ed56</ExportedFileName>
+  <ReportCategories />
+  <ReportVisibilities>
+    <ReportVisbility>1</ReportVisbility>
+    <ReportVisbility>2</ReportVisbility>
+    <ReportVisbility>3</ReportVisbility>
+  </ReportVisibilities>
+  <ReportEntities>
+    <ReportEntity>activitypointer</ReportEntity>
+  </ReportEntities>
+</Report>

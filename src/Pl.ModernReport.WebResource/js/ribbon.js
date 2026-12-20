@@ -683,19 +683,43 @@ var PlModernReport = (function () {
     await openViewer(targetId, "", [], "all", customFilterXml);
   }
 
+  function getUrlEtn() {
+    try {
+      const search = (window.top && window.top.location && window.top.location.search) || window.location?.search || "";
+      return String(new URLSearchParams(search).get("etn") || "").trim().toLowerCase();
+    } catch {
+      try {
+        return String(new URLSearchParams(window.location?.search || "").get("etn") || "").trim().toLowerCase();
+      } catch {
+        return "";
+      }
+    }
+  }
+
+  function resolveEntityName(control, entityName, surface) {
+    let resolved = String(entityName || control?.data?.entity?.getEntityName?.() || control?.getEntityName?.() || "").trim().toLowerCase();
+    if (surface === "main_grid" && resolved === "activitypointer") {
+      const urlEtn = getUrlEtn();
+      if (urlEtn && urlEtn !== "activitypointer") {
+        resolved = urlEtn;
+      }
+    }
+    return resolved;
+  }
+
   async function canShow(control, entityName, surface) {
     if (!(await isAllowedInCurrentApp())) return false;
-    const resolvedEntity = String(entityName || control?.data?.entity?.getEntityName?.() || control?.getEntityName?.() || "").trim().toLowerCase();
+    const mode = surface === "main_grid" ? "main_grid" : "form";
+    const resolvedEntity = resolveEntityName(control, entityName, mode);
     // On the report table itself, use the dedicated "Run Modern Report" button instead of the global flyout
     if (resolvedEntity === "report") return false;
-    const mode = surface === "main_grid" ? "main_grid" : "form";
     const reports = await getReportsForEntity(resolvedEntity, mode);
     return reports.length > 0;
   }
 
   function populate(commandProperties, control, entityName, selectedIds, surface) {
     const mode = surface === "main_grid" ? "main_grid" : "form";
-    const resolvedEntity = String(entityName || control?.data?.entity?.getEntityName?.() || control?.getEntityName?.() || "").trim().toLowerCase();
+    const resolvedEntity = resolveEntityName(control, entityName, mode);
     const selCount = Array.isArray(selectedIds) ? selectedIds.length : 0;
     const visibilityCode = mode === "main_grid" ? 3 : 2;
     const cacheKey = `${resolvedEntity}|${visibilityCode}`;
@@ -724,7 +748,8 @@ var PlModernReport = (function () {
     const cleanReportId = cleanGuid(reportId);
     if (!cleanReportId) return;
 
-    const rawEntity = String(entityName || control?.data?.entity?.getEntityName?.() || control?.getEntityName?.() || "").trim().toLowerCase();
+    const mode = surface === "main_grid" ? "main_grid" : "form";
+    const rawEntity = resolveEntityName(control, entityName, mode);
     const resolvedEntity = rawEntity === "report" ? "" : rawEntity;
     let ids = [];
     if (resolvedEntity) {

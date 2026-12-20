@@ -245,6 +245,18 @@ describe("PlModernReport (js/ribbon.js)", () => {
       expect(await PlModernReport.CanShow({}, "lead", "form")).toBe(false);
     });
 
+    it("resolves specific activity entity (e.g. task) from URL etn when main_grid passes activitypointer", async () => {
+      const { PlModernReport } = loadRibbonFresh();
+      const origUrl = window.location.href;
+      window.history.pushState({}, "", "/main.aspx?pagetype=entitylist&etn=task");
+      try {
+        expect(await PlModernReport.CanShow({}, "activitypointer", "main_grid")).toBe(true);
+        expect(Xrm.Utility.getEntityMetadata).toHaveBeenCalledWith("task", []);
+      } finally {
+        window.history.pushState({}, "", origUrl);
+      }
+    });
+
     it("populates menu synchronously from warm cache and triggers SWR refresh when expired", async () => {
       const { PlModernReport } = loadRibbonFresh();
       await PlModernReport.CanShow({}, "account", "form");

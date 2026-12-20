@@ -67,6 +67,7 @@ Install **`ModernReportViewer`** once and your users are back to work immediatel
 | **Enable 1-Click PDF Download**<br>`pl_modern_report_enable_pdf_download` | **Yes** | Show or hide the **Download PDF** shortcuts in the command bar and viewer toolbar. |
 
 5. Ask users to refresh (`Ctrl + F5`) — **Modern Reports** is ready to use immediately.
+6. *(Optional)* Want to hide Microsoft's legacy OOB *Run Report* and *Edit Default Filter* buttons across all tables? Download and import the standalone **`DisableOobReports_<version>_managed.zip`** solution from [Releases](../../releases) — uninstall it anytime to restore all default OOB buttons cleanly.
 
 ---
 

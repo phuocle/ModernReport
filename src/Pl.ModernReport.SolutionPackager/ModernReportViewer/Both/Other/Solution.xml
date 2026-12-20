@@ -1,12 +1,14 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<ImportExportXml version="9.2.26113.157" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26113.157" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26113.00157">
+<ImportExportXml version="9.2.26114.166" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26114.166" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26114.00166">
   <SolutionManifest>
     <UniqueName>ModernReportViewer</UniqueName>
     <LocalizedNames>
       <LocalizedName description="Modern Report Viewer" languagecode="1033" />
     </LocalizedNames>
-    <Descriptions />
-    <Version>1.0.0.0</Version>
+    <Descriptions>
+      <Description description="A free, open-source Managed Solution that restores Dynamics 365 / Dataverse SSRS reports in Chrome 158+ and Edge 159+ with zero RDL edits — featuring a native multi-table visual Filter Dialog, full-screen Modern Report Viewer, Reports Area integration, and 1-Click PDF Download. Built by Phuoc Le (https://github.com/phuocle/ModernReport)." languagecode="1033" />
+    </Descriptions>
+    <Version>1.0.0.1</Version>
     <Managed>2</Managed>
     <Publisher>
       <UniqueName>phuocle</UniqueName>
@@ -14,7 +16,7 @@
         <LocalizedName description="PhuocLe" languagecode="1033" />
       </LocalizedNames>
       <Descriptions>
-        <Description description="o More than 15+ years support and develop Microsoft Dataverse from version 4 up to now.&#xA;o Experience working with Microsoft Dataverse like develop, code and debug from server side (Plugins, Custom Workflows, Custom Actions, Custom Apis) to client side (JavaScript, TypeScript, PCF), and experienced integrating with others system using SOAP and/or Web API.&#xA;o Experienced working with Dynamics 365 Apps: Portals, Field Service, Project Service Automation, Unified Service Desk, Omnichannel, and Customer Voice. &#xA;o For ERP related, experienced with integration between Microsoft Dataverse with Dynamics AX 2012, Dynamics 365 Operations, focusing on data integration of accounts related, invoice related, sales order related.&#xA;o Familiar and experienced with various business domains such as food and beverage, information technology, plastic, and eCommerce.&#xA;o I am the first individual publisher in Vietnam released a commercial Microsoft Dataverse add-on to AppSource: Icons and Tooltips with D365 - Allow you customize your Microsoft Dataverse grid/subgrid with your icons and tooltips without any helps from your developer. ( https://d365iconsandtooltips.com, https://appsource.microsoft.com/en-us/product/dynamics365/phuocle.d365-icons-and-tooltips )&#xA;o Github released DynamicsCrm.DevKit - a Visual Studio extension - that helps Microsoft Dataverse developer can easily develop. ( https://github.com/phuocle/Dynamics-Crm-DevKit )&#xA;o Github released View-FetchXML - a managed solution that helps Microsoft Dataverse developer easy copy/paste FetchXML code. ( https://github.com/phuocle/View-FetchXML )&#xA;o Github released Dataverse Dialog Builder - a managed solution Microsoft Dataverse developer easy build the dialog like OOB dialog. ( https://github.com/phuocle/Dataverse-Dialog-Builder )&#xA;o When I have free time, I write Microsoft Dataverse articles on my personal blog. ( https://phuocle.net )" languagecode="1033" />
+        <Description description="o 15+ years supporting and developing Microsoft Dataverse (from v4 to present).&#xA;o Full-stack Dataverse experience: server-side (Plugins, Custom Workflows, Custom Actions, Custom APIs), client-side (JavaScript, TypeScript, PCF), and SOAP/Web API integrations.&#xA;o Experienced with Dynamics 365 Apps: Portals, Field Service, Project Service Automation, Unified Service Desk, Omnichannel, and Customer Voice, plus ERP integrations (Dynamics AX 2012, Dynamics 365 Operations).&#xA;o Familiar with diverse business domains: F&amp;B, IT, plastics, and eCommerce.&#xA;o First individual publisher in Vietnam to release a commercial Dataverse add-on on AppSource: Icons and Tooltips with D365 (https://d365iconsandtooltips.com | https://appsource.microsoft.com/en-us/product/dynamics365/phuocle.d365-icons-and-tooltips)&#xA;o GitHub open-source tools:&#xA;  - DynamicsCrm.DevKit (VS extension, CLI &amp; MCP): https://github.com/phuocle/Dynamics-Crm-DevKit&#xA;  - View-FetchXML (managed solution): https://github.com/phuocle/View-FetchXML&#xA;  - Dataverse Dialog Builder (managed solution): https://github.com/phuocle/Dataverse-Dialog-Builder&#xA;  - Modern Report Viewer (managed solution for SSRS reports on Chrome 158+ / Edge 159+): https://github.com/phuocle/ModernReport&#xA;o Personal blog on Microsoft Dataverse: https://phuocle.net" languagecode="1033" />
       </Descriptions>
       <EMailAddress>vanphuoc@outlook.com</EMailAddress>
       <SupportingWebsiteUrl>https://phuocle.net</SupportingWebsiteUrl>
@@ -23,6 +25,8 @@
       <Addresses />
     </Publisher>
     <RootComponents>
+      <RootComponent type="1" schemaName="account" behavior="1" />
+      <RootComponent type="1" schemaName="contact" behavior="1" />
       <RootComponent type="1" schemaName="report" behavior="1" />
       <RootComponent type="50" schemaName=":RibbonDiffXml" behavior="0" />
       <RootComponent type="60" id="{5e8b2f10-68fb-4a2c-9d01-000000000101}" behavior="0" />
@@ -32,7 +36,9 @@
     </RootComponents>
     <MissingDependencies>
       <MissingDependency>
-        <Required type="66" schemaName="MscrmControls.ConditionBuilder.ConditionBuilderControl" displayName="MscrmControls.ConditionBuilder.ConditionBuilderControl" solution="BaseCustomControlsCore (9.0.2611.3009)" />
+        <Required type="66" schemaName="MscrmControls.ConditionBuilder.ConditionBuilderControl" displayName="MscrmControls.ConditionBuilder.ConditionBuilderControl" solution="BaseCustomControlsCore (9.0.2611.4006)">
+          <package appName="Base Custom Controls" version="9.0.2611.4006">BaseCustomControlsCore (9.0.2611.4006)</package>
+        </Required>
         <Dependent type="60" displayName="Modern Report Filter" id="{5e8b2f10-68fb-4a2c-9d01-000000000101}" />
       </MissingDependency>
     </MissingDependencies>

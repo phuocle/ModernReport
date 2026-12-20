@@ -13,6 +13,8 @@
     <AppModuleComponent type="1" schemaName="account" />
     <AppModuleComponent type="1" schemaName="contact" />
     <AppModuleComponent type="1" schemaName="report" />
+    <AppModuleComponent type="1" schemaName="task" />
+    <AppModuleComponent type="1" schemaName="test_test_report" />
     <AppModuleComponent type="62" schemaName="test_appSiteMap" />
   </AppModuleComponents>
   <AppModuleRoleMaps>

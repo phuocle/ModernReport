@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<ImportExportXml version="9.2.26113.157" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26113.157" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26113.00157">
+<ImportExportXml version="9.2.26114.166" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26114.166" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26114.00166">
   <SolutionManifest>
     <UniqueName>TEST</UniqueName>
     <LocalizedNames>
@@ -78,14 +78,17 @@
       </Addresses>
     </Publisher>
     <RootComponents>
+      <RootComponent type="1" schemaName="test_test_report" behavior="0" />
       <RootComponent type="31" id="{0d9f9026-58fb-f111-a2ce-000d3a81ed56}" behavior="0" />
       <RootComponent type="31" id="{1ebb11a8-55fb-f111-a2ce-000d3a81ed56}" behavior="0" />
       <RootComponent type="31" id="{1f2559a1-69fb-f111-a2ce-000d3a81ed56}" behavior="0" />
+      <RootComponent type="31" id="{3a318b3f-aafb-f111-a2ce-70a8a5046113}" behavior="0" />
       <RootComponent type="31" id="{42386737-55fb-f111-a2ce-000d3a81ed56}" behavior="0" />
       <RootComponent type="31" id="{6c1e5a3e-55fb-f111-a2ce-000d3a81ed56}" behavior="0" />
       <RootComponent type="31" id="{741e5a3e-55fb-f111-a2ce-000d3a81ed56}" behavior="0" />
       <RootComponent type="31" id="{96230cce-57fb-f111-a2ce-70a8a5046113}" behavior="0" />
       <RootComponent type="31" id="{e3f203a8-55fb-f111-a2ce-70a8a5046113}" behavior="0" />
+      <RootComponent type="31" id="{fa4eab8d-acfb-f111-a2ce-70a8a5046113}" behavior="0" />
       <RootComponent type="62" schemaName="test_appSiteMap" behavior="0" />
       <RootComponent type="80" schemaName="test_app" behavior="0" />
     </RootComponents>

@@ -26,7 +26,26 @@
         }
     ],
     "Reports": [
-        
+        {
+            "File": "D:\\github\\ModernReport\\.devkit\\test-reports\\Test Task Report (Pre-Filtered).rdl",
+            "ReportId": "3a318b3f-aafb-f111-a2ce-70a8a5046113",
+            "ReportName": "Test Task Report (Pre-Filtered)",
+            "ReportFileName": "Test Task Report (Pre-Filtered).rdl",
+            "LanguageCode": 1033,
+            "Language": "English",
+            "IsManaged": false,
+            "DisplayReportName": "Test Task Report (Pre-Filtered) (Test Task Report (Pre-Filtered).rdl) - English"
+        },
+        {
+            "File": "D:\\github\\ModernReport\\.devkit\\test-reports\\Test_Report (Pre-Filtered).rdl",
+            "ReportId": "fa4eab8d-acfb-f111-a2ce-70a8a5046113",
+            "ReportName": "Test_Report (Pre-Filtered)",
+            "ReportFileName": "Test_Report (Pre-Filtered).rdl",
+            "LanguageCode": 1033,
+            "Language": "English",
+            "IsManaged": false,
+            "DisplayReportName": "Test_Report (Pre-Filtered) (Test_Report (Pre-Filtered).rdl) - English"
+        }
     ],
     "CustomTemplates": [
         

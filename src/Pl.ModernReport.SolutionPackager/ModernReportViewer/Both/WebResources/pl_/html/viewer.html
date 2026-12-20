@@ -38,18 +38,6 @@
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 480px;
     }
     .controls { display: flex; align-items: center; gap: 6px; margin-left: auto; flex-wrap: wrap; }
-    .seg {
-      display: inline-flex; background: #f3f2f1; border: 1px solid var(--border);
-      border-radius: 6px; padding: 2px;
-    }
-    .seg button {
-      border: 0; background: transparent; padding: 4px 10px; font-size: 12px; font-weight: 600;
-      color: var(--muted); border-radius: 4px; cursor: pointer;
-    }
-    .seg button.active {
-      background: #ffffff; color: var(--brand); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
-    }
-    .seg button:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn {
       border: 1px solid #d1d1d1; background: #ffffff; color: var(--text);
       padding: 5px 10px; border-radius: 4px; font-size: 12px; font-weight: 600;
@@ -135,10 +123,6 @@
       <span class="title" id="reportTitle">Loading report...</span>
     </div>
     <div class="controls">
-      <div class="seg" id="modeSegment" style="display:none;">
-        <button id="btnSelected" type="button">Selected</button>
-        <button id="btnAll" type="button">All Records</button>
-      </div>
       <button class="btn" id="btnEditFilter" type="button" style="display:none;">Edit Filter</button>
       <button class="btn primary" id="btnDownloadPdf" type="button">Download PDF</button>
       <button class="btn" id="btnReload" type="button">Reload</button>
@@ -233,9 +217,6 @@
       let currentMode = (params.get("mode") || (recordIds.length > 0 ? "selected" : "all")).toLowerCase();
 
       const elTitle = document.getElementById("reportTitle");
-      const elModeSeg = document.getElementById("modeSegment");
-      const btnSelected = document.getElementById("btnSelected");
-      const btnAll = document.getElementById("btnAll");
       const btnEditFilter = document.getElementById("btnEditFilter");
       const btnDownloadPdf = document.getElementById("btnDownloadPdf");
       const btnReload = document.getElementById("btnReload");
@@ -593,12 +574,10 @@
           dialogParameters[`pl_errmsg_${i}`] = "";
         }
 
-        const viewW = (window.top && window.top.innerWidth) || window.innerWidth || 1280;
-        const viewH = (window.top && window.top.innerHeight) || window.innerHeight || 800;
         const dialogOptions = {
-          position: 1,
-          width: Math.max(760, Math.round(viewW * 0.8)),
-          height: Math.min(Math.round(viewH * 0.85), Math.max(520, 260 + activeItems.length * 185))
+          position: 2,
+          width: { value: 75, unit: "%" },
+          height: { value: 100, unit: "%" }
         };
 
         try {
@@ -630,20 +609,7 @@
         elTitle.textContent = state.report.name || "Report";
 
         const canVisualFilter = Boolean(getParentXrm()?.Navigation?.openDialog);
-        if (state.hasPreFilter) {
-          const hasRecords = recordIds.length > 0;
-          elModeSeg.style.display = hasRecords ? "inline-flex" : "none";
-          btnEditFilter.style.display = canVisualFilter ? "inline-flex" : "none";
-          if (hasRecords) {
-            btnSelected.textContent = `Selected (${recordIds.length})`;
-            btnSelected.disabled = false;
-            btnSelected.classList.toggle("active", currentMode === "selected");
-            btnAll.classList.toggle("active", currentMode === "all");
-          }
-        } else {
-          elModeSeg.style.display = "none";
-          btnEditFilter.style.display = "none";
-        }
+        btnEditFilter.style.display = state.hasPreFilter && canVisualFilter ? "inline-flex" : "none";
       }
 
       async function renderReport(customFilterXml) {
@@ -734,19 +700,6 @@
           isSubmitting = false;
           hideLoading();
         }
-      });
-
-      btnSelected.addEventListener("click", () => {
-        if (recordIds.length === 0) return;
-        currentMode = "selected";
-        activeCustomFilterXml = "";
-        renderReport();
-      });
-
-      btnAll.addEventListener("click", () => {
-        currentMode = "all";
-        activeCustomFilterXml = "";
-        renderReport();
       });
 
       btnEditFilter.addEventListener("click", () => openVisualFilterDialog());

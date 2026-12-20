@@ -29,6 +29,16 @@
             <Title LCID="1033" Title="Reports" />
           </Titles>
         </SubArea>
+        <SubArea Id="sa_task" Entity="task">
+          <Titles>
+            <Title LCID="1033" Title="Tasks" />
+          </Titles>
+        </SubArea>
+        <SubArea Id="sa_test_test_report" Entity="test_test_report">
+          <Titles>
+            <Title LCID="1033" Title="Test_Reports" />
+          </Titles>
+        </SubArea>
       </Group>
     </Area>
   </SiteMap>

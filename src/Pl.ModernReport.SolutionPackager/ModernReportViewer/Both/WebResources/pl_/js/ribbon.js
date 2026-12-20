@@ -423,12 +423,10 @@ var PlModernReport = (function () {
       dialogParameters[`pl_errmsg_${i}`] = "";
     }
 
-    const viewW = (window.top && window.top.innerWidth) || window.innerWidth || 1280;
-    const viewH = (window.top && window.top.innerHeight) || window.innerHeight || 800;
     const dialogOptions = {
-      position: 1,
-      width: Math.max(760, Math.round(viewW * 0.8)),
-      height: Math.min(Math.round(viewH * 0.85), Math.max(520, 260 + activeItems.length * 185))
+      position: 2,
+      width: { value: 75, unit: "%" },
+      height: { value: 100, unit: "%" }
     };
 
     try {

@@ -8,5 +8,5 @@
 - **Project Layout & Skills**:
   - Keep `Pl.ModernReport.slnx` and all DevKit projects under `src/` (`src/Pl.ModernReport.WebResource/{html,js,images}`, `src/Pl.ModernReport.SolutionPackager/`).
   - Use existing `.bat` scripts and workspace skills (`report-deploy-webresource`, `report-solution-packager`, `report-commit`, `report-release`); do not reinvent. Releases publish Managed + Unmanaged ZIPs exclusively via GitHub Releases (`report-release`).
-- **DevKit CLI**: Use to create new projects/items (`devkit new-project --help` and `devkit new-item --help`).
+- **DevKit CLI**: Use to create new projects/items (`devkit new-project --help` and `devkit new-item --help`). Always run `devkit` CLI commands (e.g., `devkit report`, `devkit webresource`, `devkit solution`) from `src/` (or a project subfolder under `src/`) so DevKit resolves `src/DynamicsCrm.DevKit.Cli.json` and updates `src/DynamicsCrm.DevKit.Config.json` instead of creating a stray `DynamicsCrm.DevKit.Config.json` at the repo root.
 - **Language**: All code, comments, commit messages, and public documentation (`README.md`, skills, RDL) must be in English.

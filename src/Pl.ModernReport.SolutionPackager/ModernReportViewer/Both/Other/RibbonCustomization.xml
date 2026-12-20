@@ -76,34 +76,6 @@
         </JavaScriptFunction>
       </Actions>
     </CommandDefinition>
-    <CommandDefinition Id="Mscrm.ReportMenu.Form">
-      <EnableRules>
-        <EnableRule Id="Mscrm.FormStateNotNew" />
-        <EnableRule Id="Mscrm.ShowOnNonModernAndModernIfAllowed" />
-        <EnableRule Id="pl.App.ModernReports.ShowOobRule" />
-      </EnableRules>
-      <DisplayRules>
-        <DisplayRule Id="Mscrm.ReadReport" />
-        <DisplayRule Id="Mscrm.HideForTabletExperience" />
-        <DisplayRule Id="Mscrm.HybridDialogReportsEnabled" />
-      </DisplayRules>
-      <Actions />
-    </CommandDefinition>
-    <CommandDefinition Id="Mscrm.ReportMenu.Grid">
-      <EnableRules>
-        <EnableRule Id="Mscrm.VisualizationPaneNotMaximized" />
-        <EnableRule Id="Mscrm.IsValidForHierarchyView" />
-        <EnableRule Id="Mscrm.ShowOnNonModernAndModernIfAllowed" />
-        <EnableRule Id="Mscrm.AnySelection" />
-        <EnableRule Id="pl.App.ModernReports.ShowOobRule" />
-      </EnableRules>
-      <DisplayRules>
-        <DisplayRule Id="Mscrm.ReadReport" />
-        <DisplayRule Id="Mscrm.HideForTabletExperience" />
-        <DisplayRule Id="Mscrm.HybridDialogReportsEnabled" />
-      </DisplayRules>
-      <Actions />
-    </CommandDefinition>
     <CommandDefinition Id="pl.App.ModernReports.Form.Run.Command">
       <EnableRules />
       <DisplayRules />
@@ -156,10 +128,6 @@
           <CrmParameter Value="SelectedEntityTypeName" />
           <StringParameter Value="main_grid" />
         </CustomRule>
-      </EnableRule>
-      <EnableRule Id="pl.App.ModernReports.ShowOobRule">
-        <CustomRule FunctionName="isNaN" Library="$webresource:pl_/js/ribbon.js" Default="true" />
-        <CustomRule FunctionName="PlModernReport.ShowOobReportButton" Library="$webresource:pl_/js/ribbon.js" Default="true" />
       </EnableRule>
     </EnableRules>
   </RuleDefinitions>

@@ -1,0 +1,18 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<RibbonDiffXml xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <CustomActions>
+    <HideCustomAction HideActionId="phuocle.report.HomepageGrid.EditDefaultFilter.HideAction" Location="Mscrm.HomepageGrid.report.EditDefaultFilter" />
+    <HideCustomAction HideActionId="phuocle.report.HomepageGrid.RunReportReport.HideAction" Location="Mscrm.HomepageGrid.report.RunReportReport" />
+    <HideCustomAction HideActionId="phuocle.report.SubGrid.RunReportReport.HideAction" Location="Mscrm.SubGrid.report.RunReportReport" />
+  </CustomActions>
+  <Templates>
+    <RibbonTemplates Id="Mscrm.Templates"></RibbonTemplates>
+  </Templates>
+  <CommandDefinitions />
+  <RuleDefinitions>
+    <TabDisplayRules />
+    <DisplayRules />
+    <EnableRules />
+  </RuleDefinitions>
+  <LocLabels />
+</RibbonDiffXml>

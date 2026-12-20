@@ -28,7 +28,7 @@ Install **`ModernReportViewer`** once and your users are back to work immediatel
 - **Works Everywhere Users Run Reports** — Available on **Views (Grids)**, **Record Forms**, and the **Reports Area** (*Available Reports*).
 - **Modern Visual Filter Dialog** — Users can build and edit filters visually (up to 5 related tables, e.g., *Account*, *Contact*, *Task*) using the familiar Dataverse filter experience — and adjust filters anytime with **Edit Filter** right inside the viewer.
 - **1-Click PDF Download** — Export the current record, selected records, or all records directly to PDF from the command bar or inside the viewer — no extra tabs or pop-up blockers.
-- **Optional OOB Replacement** — Keep Microsoft's default *Run Report* buttons side-by-side during rollout, or flip one setting to hide legacy buttons and route report clicks directly to Modern Report Viewer.
+- **Non-Invasive & Safe by Design** — Keeps Microsoft's default *Run Report* buttons untouched across all tables, while routing report name clicks in the *Reports* area directly to Modern Report Viewer in allowed apps.
 - **100% Inside Your Tenant** — No external servers, no browser extensions, no data ever leaves your Dataverse environment. Uninstall cleanly anytime.
 
 ---
@@ -59,13 +59,12 @@ Install **`ModernReportViewer`** once and your users are back to work immediatel
 1. Download **`ModernReportViewer_<version>_managed.zip`** from the [Releases](../../releases) page.
 2. Open [Power Apps Maker Portal](https://make.powerapps.com) → select your environment → **Solutions** → **Import solution**.
 3. Upload the Managed ZIP and click **Import**.
-4. *(Optional)* Adjust the **3 Environment Variables** during import or later in **Default Solution**:
+4. *(Optional)* Adjust the **2 Environment Variables** during import or later in **Default Solution**:
 
 | Setting | Default | What It Controls |
 | :--- | :---: | :--- |
 | **Allowed App Names**<br>`pl_modern_report_allowed_apps` | *(Empty = All apps)* | Limit Modern Report Viewer to specific Model-Driven Apps by Unique Name **or** Display Name (separate multiple values with `,`, `;`, or new lines — e.g., `saleshub,Customer Service Hub`). |
 | **Enable 1-Click PDF Download**<br>`pl_modern_report_enable_pdf_download` | **Yes** | Show or hide the **Download PDF** shortcuts in the command bar and viewer toolbar. |
-| **Hide OOB Report Buttons**<br>`pl_modern_report_hide_oob_buttons` | **No** | Turn **Yes** to hide legacy *Run Report* / *Edit Default Filter* buttons (and redirect clicking a report name in the *Reports* area straight to Modern Report Viewer) in allowed apps. Turn **No** anytime to restore default buttons. |
 
 5. Ask users to refresh (`Ctrl + F5`) — **Modern Reports** is ready to use immediately.
 
@@ -73,9 +72,9 @@ Install **`ModernReportViewer`** once and your users are back to work immediatel
 
 ## Safe & Transparent for Administrators
 
-- **Managed & Self-Contained**: Installs cleanly with 11 components (3 WebResources, 3 Environment Variables, 1 Filter Dialog, Global Command Bar, and Ribbon-only overrides for `Report`, `Account`, and `Contact`).
+- **Managed & Self-Contained**: Installs cleanly with 8 components (3 WebResources, 2 Environment Variables, 1 Filter Dialog, Global Command Bar, and `Report` table command bar).
 - **Zero External Dependencies**: Runs 100% inside your Dynamics 365 / Dataverse tenant using standard permissions — users only see reports and records they already have access to.
-- **Safe Rollout**: Start with a single pilot app using `pl_modern_report_allowed_apps` and `pl_modern_report_hide_oob_buttons = No`, then expand org-wide when ready.
+- **Safe Rollout**: Start with a single pilot app using `pl_modern_report_allowed_apps`, then expand org-wide when ready.
 - **Clean Uninstall**: Go to **Solutions** → delete **Modern Report Viewer**. Everything is removed cleanly and all default buttons return to normal.
 - **Open Source & Auditable**: Full source code and unpacked solution XML are included in `src/` for security review.
 
@@ -86,7 +85,7 @@ Install **`ModernReportViewer`** once and your users are back to work immediatel
 This solution was built, deployed, and packaged end-to-end using open-source Dynamics 365 / Dataverse tools by [Phuoc Le](https://github.com/phuocle):
 
 - [**DynamicsCrm.DevKit (CLI & MCP)**](https://github.com/phuocle/Dynamics-Crm-DevKit):
-  - **Effortless Ribbon & Command Bar Deployment via DevKit MCP**: Deployed the Global `ApplicationRibbon` dynamic flyouts (`Form` & `Main Grid`), the dedicated `Run Modern Report` button on `Report`, and optional OOB button overrides directly through `manage_commanding` with async `PublishAll` tracking.
+  - **Effortless Ribbon & Command Bar Deployment via DevKit MCP**: Deployed the Global `ApplicationRibbon` dynamic flyouts (`Form` & `Main Grid`) and the `Report` table command bar (`Run Modern Report` + direct report click routing) directly through `manage_commanding` with async `PublishAll` tracking.
   - **End-to-End Dataverse Lifecycle via DevKit MCP**: Managed publisher, solution, Environment Variables, solution component audits, and clean Managed/Unmanaged exports directly through `devkit mcp`.
   - **Fast CLI Scaffolding, Deploy & SolutionPackager**: Scaffolded `Pl.ModernReport.WebResource` and `Pl.ModernReport.SolutionPackager` via `devkit new-project`, deployed WebResources in seconds via `devkit webresource`, authored QA SSRS reports & subreports via `devkit report`, and synced unpacked solution XML via `devkit solution`.
 - [**Dataverse Dialog Builder**](https://github.com/phuocle/Dataverse-Dialog-Builder):

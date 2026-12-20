@@ -1,0 +1,176 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<RibbonDiffXml xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <CustomActions>
+    <CustomAction Id="devkit.App.Reports(Modern).Form.CustomAction" Location="Mscrm.Form.{!EntityLogicalName}.MainTab.ExportData.Controls._children" Sequence="35">
+      <CommandUIDefinition>
+        <FlyoutAnchor Alt="$LocLabels:devkit.App.Reports(Modern).Form.FlyoutAnchor.Alt" Command="devkit.App.Reports(Modern).Form.Command" Id="devkit.App.Reports(Modern).Form.FlyoutAnchor" LabelText="$LocLabels:devkit.App.Reports(Modern).Form.FlyoutAnchor.LabelText" PopulateDynamically="true" PopulateQueryCommand="devkit.App.Reports(Modern).Form.Populate.Command" Sequence="35" TemplateAlias="o1" ToolTipTitle="$LocLabels:devkit.App.Reports(Modern).Form.FlyoutAnchor.ToolTipTitle" ToolTipDescription="$LocLabels:devkit.App.Reports(Modern).Form.FlyoutAnchor.ToolTipDescription" Image16by16="$webresource:pl_/images/report.svg" Image32by32="$webresource:pl_/images/report.svg" ModernImage="$webresource:pl_/images/report.svg">
+          <Menu Id="devkit.App.Reports(Modern).Form.Fallback.Menu">
+            <MenuSection Id="devkit.App.Reports(Modern).Form.Fallback.MenuSection" Sequence="10" DisplayMode="Menu16">
+              <Controls Id="devkit.App.Reports(Modern).Form.Fallback.MenuSection.Controls">
+                <Button Alt="$LocLabels:devkit.App.Reports(Modern).Form.FlyoutAnchor.Alt" Command="pl.App.ModernReports.Form.Run.Command" Id="devkit.App.Reports(Modern).Form.Fallback.Button" LabelText="$LocLabels:devkit.App.Reports(Modern).Form.FlyoutAnchor.LabelText" Sequence="10" />
+              </Controls>
+            </MenuSection>
+          </Menu>
+        </FlyoutAnchor>
+      </CommandUIDefinition>
+    </CustomAction>
+    <CustomAction Id="devkit.App.Reports(Modern).HomepageGrid.CustomAction" Location="Mscrm.HomepageGrid.{!EntityLogicalName}.MainTab.Management.Controls._children" Sequence="86">
+      <CommandUIDefinition>
+        <FlyoutAnchor Alt="$LocLabels:devkit.App.Reports(Modern).HomepageGrid.FlyoutAnchor.Alt" Command="devkit.App.Reports(Modern).HomepageGrid.Command" Id="devkit.App.Reports(Modern).HomepageGrid.FlyoutAnchor" LabelText="$LocLabels:devkit.App.Reports(Modern).HomepageGrid.FlyoutAnchor.LabelText" PopulateDynamically="true" PopulateQueryCommand="devkit.App.Reports(Modern).HomepageGrid.Populate.Command" Sequence="86" TemplateAlias="o1" ToolTipTitle="$LocLabels:devkit.App.Reports(Modern).HomepageGrid.FlyoutAnchor.ToolTipTitle" ToolTipDescription="$LocLabels:devkit.App.Reports(Modern).HomepageGrid.FlyoutAnchor.ToolTipDescription" Image16by16="$webresource:pl_/images/report.svg" Image32by32="$webresource:pl_/images/report.svg" ModernImage="$webresource:pl_/images/report.svg">
+          <Menu Id="devkit.App.Reports(Modern).HomepageGrid.Fallback.Menu">
+            <MenuSection Id="devkit.App.Reports(Modern).HomepageGrid.Fallback.MenuSection" Sequence="10" DisplayMode="Menu16">
+              <Controls Id="devkit.App.Reports(Modern).HomepageGrid.Fallback.MenuSection.Controls">
+                <Button Alt="$LocLabels:devkit.App.Reports(Modern).HomepageGrid.FlyoutAnchor.Alt" Command="pl.App.ModernReports.Grid.Run.Command" Id="devkit.App.Reports(Modern).HomepageGrid.Fallback.Button" LabelText="$LocLabels:devkit.App.Reports(Modern).HomepageGrid.FlyoutAnchor.LabelText" Sequence="10" />
+              </Controls>
+            </MenuSection>
+          </Menu>
+        </FlyoutAnchor>
+      </CommandUIDefinition>
+    </CustomAction>
+  </CustomActions>
+  <Templates>
+    <RibbonTemplates Id="Mscrm.Templates"></RibbonTemplates>
+  </Templates>
+  <CommandDefinitions>
+    <CommandDefinition Id="devkit.App.Reports(Modern).Form.Command">
+      <EnableRules>
+        <EnableRule Id="devkit.App.Reports(Modern).Form.EnableRule" />
+      </EnableRules>
+      <DisplayRules>
+        <DisplayRule Id="devkit.App.Reports(Modern).Form.StructuredDisplayRule" />
+      </DisplayRules>
+      <Actions />
+    </CommandDefinition>
+    <CommandDefinition Id="devkit.App.Reports(Modern).Form.Populate.Command">
+      <EnableRules />
+      <DisplayRules />
+      <Actions>
+        <JavaScriptFunction FunctionName="isNaN" Library="$webresource:pl_/js/ribbon.js" />
+        <JavaScriptFunction FunctionName="PlModernReport.Populate" Library="$webresource:pl_/js/ribbon.js">
+          <CrmParameter Value="CommandProperties" />
+          <CrmParameter Value="PrimaryControl" />
+          <CrmParameter Value="PrimaryEntityTypeName" />
+          <CrmParameter Value="PrimaryItemIds" />
+          <StringParameter Value="form" />
+        </JavaScriptFunction>
+      </Actions>
+    </CommandDefinition>
+    <CommandDefinition Id="devkit.App.Reports(Modern).HomepageGrid.Command">
+      <EnableRules>
+        <EnableRule Id="devkit.App.Reports(Modern).HomepageGrid.EnableRule" />
+      </EnableRules>
+      <DisplayRules />
+      <Actions />
+    </CommandDefinition>
+    <CommandDefinition Id="devkit.App.Reports(Modern).HomepageGrid.Populate.Command">
+      <EnableRules />
+      <DisplayRules />
+      <Actions>
+        <JavaScriptFunction FunctionName="isNaN" Library="$webresource:pl_/js/ribbon.js" />
+        <JavaScriptFunction FunctionName="PlModernReport.Populate" Library="$webresource:pl_/js/ribbon.js">
+          <CrmParameter Value="CommandProperties" />
+          <CrmParameter Value="SelectedControl" />
+          <CrmParameter Value="SelectedEntityTypeName" />
+          <CrmParameter Value="SelectedControlSelectedItemIds" />
+          <StringParameter Value="main_grid" />
+        </JavaScriptFunction>
+      </Actions>
+    </CommandDefinition>
+    <CommandDefinition Id="pl.App.ModernReports.Form.Run.Command">
+      <EnableRules />
+      <DisplayRules />
+      <Actions>
+        <JavaScriptFunction FunctionName="isNaN" Library="$webresource:pl_/js/ribbon.js" />
+        <JavaScriptFunction FunctionName="PlModernReport.Click" Library="$webresource:pl_/js/ribbon.js">
+          <CrmParameter Value="CommandProperties" />
+          <CrmParameter Value="PrimaryControl" />
+          <CrmParameter Value="PrimaryEntityTypeName" />
+          <CrmParameter Value="PrimaryItemIds" />
+          <StringParameter Value="form" />
+        </JavaScriptFunction>
+      </Actions>
+    </CommandDefinition>
+    <CommandDefinition Id="pl.App.ModernReports.Grid.Run.Command">
+      <EnableRules />
+      <DisplayRules />
+      <Actions>
+        <JavaScriptFunction FunctionName="isNaN" Library="$webresource:pl_/js/ribbon.js" />
+        <JavaScriptFunction FunctionName="PlModernReport.Click" Library="$webresource:pl_/js/ribbon.js">
+          <CrmParameter Value="CommandProperties" />
+          <CrmParameter Value="SelectedControl" />
+          <CrmParameter Value="SelectedEntityTypeName" />
+          <CrmParameter Value="SelectedControlSelectedItemIds" />
+          <StringParameter Value="main_grid" />
+        </JavaScriptFunction>
+      </Actions>
+    </CommandDefinition>
+  </CommandDefinitions>
+  <RuleDefinitions>
+    <TabDisplayRules />
+    <DisplayRules>
+      <DisplayRule Id="devkit.App.Reports(Modern).Form.StructuredDisplayRule">
+        <FormStateRule State="Create" InvertResult="true" />
+      </DisplayRule>
+    </DisplayRules>
+    <EnableRules>
+      <EnableRule Id="devkit.App.Reports(Modern).Form.EnableRule">
+        <CustomRule FunctionName="isNaN" Library="$webresource:pl_/js/ribbon.js" Default="true" />
+        <CustomRule FunctionName="PlModernReport.CanShow" Library="$webresource:pl_/js/ribbon.js" Default="false">
+          <CrmParameter Value="PrimaryControl" />
+          <CrmParameter Value="PrimaryEntityTypeName" />
+          <StringParameter Value="form" />
+        </CustomRule>
+      </EnableRule>
+      <EnableRule Id="devkit.App.Reports(Modern).HomepageGrid.EnableRule">
+        <CustomRule FunctionName="isNaN" Library="$webresource:pl_/js/ribbon.js" Default="true" />
+        <CustomRule FunctionName="PlModernReport.CanShow" Library="$webresource:pl_/js/ribbon.js" Default="false">
+          <CrmParameter Value="SelectedControl" />
+          <CrmParameter Value="SelectedEntityTypeName" />
+          <StringParameter Value="main_grid" />
+        </CustomRule>
+      </EnableRule>
+    </EnableRules>
+  </RuleDefinitions>
+  <LocLabels>
+    <LocLabel Id="devkit.App.Reports(Modern).Form.FlyoutAnchor.Alt">
+      <Titles>
+        <Title description="Modern Reports" languagecode="1033" />
+      </Titles>
+    </LocLabel>
+    <LocLabel Id="devkit.App.Reports(Modern).Form.FlyoutAnchor.LabelText">
+      <Titles>
+        <Title description="Modern Reports" languagecode="1033" />
+      </Titles>
+    </LocLabel>
+    <LocLabel Id="devkit.App.Reports(Modern).Form.FlyoutAnchor.ToolTipDescription">
+      <Titles>
+        <Title description="Run SSRS reports or download PDF directly (Chrome 158+ / Edge 159+ compatible)." languagecode="1033" />
+      </Titles>
+    </LocLabel>
+    <LocLabel Id="devkit.App.Reports(Modern).Form.FlyoutAnchor.ToolTipTitle">
+      <Titles>
+        <Title description="Modern Reports" languagecode="1033" />
+      </Titles>
+    </LocLabel>
+    <LocLabel Id="devkit.App.Reports(Modern).HomepageGrid.FlyoutAnchor.Alt">
+      <Titles>
+        <Title description="Modern Reports" languagecode="1033" />
+      </Titles>
+    </LocLabel>
+    <LocLabel Id="devkit.App.Reports(Modern).HomepageGrid.FlyoutAnchor.LabelText">
+      <Titles>
+        <Title description="Modern Reports" languagecode="1033" />
+      </Titles>
+    </LocLabel>
+    <LocLabel Id="devkit.App.Reports(Modern).HomepageGrid.FlyoutAnchor.ToolTipDescription">
+      <Titles>
+        <Title description="Run SSRS reports or download PDF on selected or all records (Chrome 158+ / Edge 159+ compatible)." languagecode="1033" />
+      </Titles>
+    </LocLabel>
+    <LocLabel Id="devkit.App.Reports(Modern).HomepageGrid.FlyoutAnchor.ToolTipTitle">
+      <Titles>
+        <Title description="Modern Reports" languagecode="1033" />
+      </Titles>
+    </LocLabel>
+  </LocLabels>
+</RibbonDiffXml>

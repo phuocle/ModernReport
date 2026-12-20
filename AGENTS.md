@@ -1,0 +1,12 @@
+- **Git**: Never run git commands (`add`, `commit`, `push`, etc.) unless explicitly requested. When asked to commit, follow `report-commit`; never stage `.env`, `.devkit/`, `docs/`, or binary `.zip` files, and never use `git add .` / `git add -A`.
+- **Tests & Browser**: Never run tests or open/use a browser unless explicitly requested (including for post-change verification or skill/tool recommendations).
+- **No `.env` Access**: Strictly NEVER read `.env` (directly or via scripts) to call Dataverse/APIs as a workaround. Wanting to read `.env` is a signal that `devkit_mcp` does not support the required capability yet — stop immediately, report what is unsupported to mr Phuoc, and provide a copyable prompt so mr Phuoc can implement that missing MCP feature.
+- **Dataverse** (`ModernReportViewer` — Modern Report Viewer, publisher `phuocle` / prefix `pl_`; QA solution `TEST` / app `test_app`):
+  - Read metadata/XML live via MCP (`devkit-modern-report_modern-report`); do not read `src/Pl.ModernReport.SolutionPackager` directly unless `/report-solution-packager` (`Extract-Modern-Report-Viewer.bat` / `Extract-TEST.bat`) was run first or confirmed by the user.
+  - Use `snake_case` for all `logicalname`/`schemaname`; re-read created metadata to verify, otherwise report an MCP bug.
+  - Never include org-specific Environment Variable current values (`environmentvariablevalues.json`) in `ModernReportViewer`.
+- **Project Layout & Skills**:
+  - Keep `Pl.ModernReport.slnx` and all DevKit projects under `src/` (`src/Pl.ModernReport.WebResource/{html,js,images}`, `src/Pl.ModernReport.SolutionPackager/`).
+  - Use existing `.bat` scripts and workspace skills (`report-deploy-webresource`, `report-solution-packager`, `report-commit`, `report-release`); do not reinvent. Releases publish Managed + Unmanaged ZIPs exclusively via GitHub Releases (`report-release`).
+- **DevKit CLI**: Use to create new projects/items (`devkit new-project --help` and `devkit new-item --help`). Always run `devkit` CLI commands (e.g., `devkit report`, `devkit webresource`, `devkit solution`) from `src/` (or a project subfolder under `src/`) so DevKit resolves `src/DynamicsCrm.DevKit.Cli.json` and updates `src/DynamicsCrm.DevKit.Config.json` instead of creating a stray `DynamicsCrm.DevKit.Config.json` at the repo root.
+- **Language**: All code, comments, commit messages, and public documentation (`README.md`, skills, RDL) must be in English.

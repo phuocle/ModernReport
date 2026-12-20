@@ -1,0 +1,419 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Dialog xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <LocalizedNames>
+    <LocalizedName description="Modern Report Filter" languagecode="1033" />
+  </LocalizedNames>
+  <Descriptions>
+    <Description description="Dynamic pre-filter builder (up to 5 entities) for Modern Report Viewer." languagecode="1033" />
+  </Descriptions>
+  <FormId>{5e8b2f10-68fb-4a2c-9d01-000000000101}</FormId>
+  <UniqueName>pl_modern_report_filter_dialog</UniqueName>
+  <IsCustomizable>1</IsCustomizable>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <IsTabletEnabled>0</IsTabletEnabled>
+  <CanBeDeleted>1</CanBeDeleted>
+  <FormXml>
+    <forms type="dialog">
+      <form>
+        <formparameters>
+          <querystringparameter name="pl_report_name" type="SafeString" />
+          <querystringparameter name="pl_filter_count" type="Integer" />
+          <querystringparameter name="pl_action" type="SafeString" />
+          <querystringparameter name="pl_entity_1" type="SafeString" />
+          <querystringparameter name="pl_label_1" type="SafeString" />
+          <querystringparameter name="pl_fetchxml_1" type="SafeString" />
+          <querystringparameter name="pl_isvalid_1" type="Boolean" />
+          <querystringparameter name="pl_errmsg_1" type="SafeString" />
+          <querystringparameter name="pl_entity_2" type="SafeString" />
+          <querystringparameter name="pl_label_2" type="SafeString" />
+          <querystringparameter name="pl_fetchxml_2" type="SafeString" />
+          <querystringparameter name="pl_isvalid_2" type="Boolean" />
+          <querystringparameter name="pl_errmsg_2" type="SafeString" />
+          <querystringparameter name="pl_entity_3" type="SafeString" />
+          <querystringparameter name="pl_label_3" type="SafeString" />
+          <querystringparameter name="pl_fetchxml_3" type="SafeString" />
+          <querystringparameter name="pl_isvalid_3" type="Boolean" />
+          <querystringparameter name="pl_errmsg_3" type="SafeString" />
+          <querystringparameter name="pl_entity_4" type="SafeString" />
+          <querystringparameter name="pl_label_4" type="SafeString" />
+          <querystringparameter name="pl_fetchxml_4" type="SafeString" />
+          <querystringparameter name="pl_isvalid_4" type="Boolean" />
+          <querystringparameter name="pl_errmsg_4" type="SafeString" />
+          <querystringparameter name="pl_entity_5" type="SafeString" />
+          <querystringparameter name="pl_label_5" type="SafeString" />
+          <querystringparameter name="pl_fetchxml_5" type="SafeString" />
+          <querystringparameter name="pl_isvalid_5" type="Boolean" />
+          <querystringparameter name="pl_errmsg_5" type="SafeString" />
+        </formparameters>
+        <events>
+          <event name="onload" application="false" active="false">
+            <Handlers>
+              <Handler functionName="PlModernReportFilterDialog.OnLoad" libraryName="$webresource:pl_/js/ribbon.js" handlerUniqueId="{2CE3DEE4-725E-4565-A112-AC0799AAFEB2}" enabled="true" parameters="" passExecutionContext="true" />
+            </Handlers>
+          </event>
+          <event name="onclick" application="false" active="false" attribute="pl_btn_run">
+            <Handlers>
+              <Handler functionName="PlModernReportFilterDialog.OnRun" libraryName="$webresource:pl_/js/ribbon.js" handlerUniqueId="{53BC150B-1955-4AF0-A779-0F1DB132070C}" enabled="true" parameters="" passExecutionContext="true" />
+            </Handlers>
+          </event>
+          <event name="onclick" application="false" active="false" attribute="pl_btn_cancel">
+            <Handlers>
+              <Handler functionName="PlModernReportFilterDialog.OnCancel" libraryName="$webresource:pl_/js/ribbon.js" handlerUniqueId="{7BB43055-DD54-44F3-85D1-115886CAFE55}" enabled="true" parameters="" passExecutionContext="true" />
+            </Handlers>
+          </event>
+        </events>
+        <header id="{40BC769A-7299-45BF-983A-159FA54579E5}">
+          <rows>
+            <row>
+              <cell id="{19AEEE8D-4DA3-4516-870E-B800155905C9}" visible="true" rowspan="1">
+                <labels>
+                  <label description="Modern Report Filter" languagecode="1033" />
+                </labels>
+                <control uniqueid="{97A505C8-0794-4F2D-B3C5-03E09D24F266}" id="pl_header_title" classid="{39354E4A-5015-4D74-8031-EA9EB73A1322}" isunbound="true">
+                  <parameters>
+                    <IsTitle>true</IsTitle>
+                  </parameters>
+                </control>
+              </cell>
+            </row>
+          </rows>
+        </header>
+        <tabs>
+          <tab id="{407B2E54-35C8-41F2-8467-6E3FE413323C}" name="pl_tab_filters" visible="true" expanded="true" verticallayout="true" locklevel="0">
+            <labels>
+              <label description="Report Filters" languagecode="1033" />
+            </labels>
+            <columns>
+              <column width="100%">
+                <sections>
+                  <section id="{75E1FAFB-2522-4C50-93B2-0256239D2A63}" name="pl_sec_filters" labelwidth="115" showlabel="false" visible="true" celllabelalignment="Left" celllabelposition="Top">
+                    <labels>
+                      <label description="Filters" languagecode="1033" />
+                    </labels>
+                    <rows>
+                      <row>
+                        <cell id="{D98E0025-F6B2-4E23-9B0C-4B55E79FE2DD}" visible="true" rowspan="1">
+                          <labels>
+                            <label description="Filter 1" languagecode="1033" />
+                          </labels>
+                          <control uniqueid="{32C1C81B-C8DA-4732-83FA-515C0561753A}" id="pl_filter_lbl_1" classid="{39354E4A-5015-4D74-8031-EA9EB73A1322}" isunbound="true">
+                            <parameters>
+                              <IsTitle>false</IsTitle>
+                            </parameters>
+                          </control>
+                        </cell>
+                      </row>
+                      <row>
+                        <cell id="{0FB622E9-B65B-4C8E-A1DD-E0C217947DA6}" visible="true">
+                          <labels>
+                            <label description="" languagecode="1033" />
+                          </labels>
+                          <control uniqueid="{E170F51F-965B-42D8-BC80-5A865F06CD54}" id="pl_advfind_1" classid="{F9A8A302-114E-466A-B582-6771B2AE0D92}" disabled="false" isunbound="true">
+                            <parameters>
+                              <MaxLength>8388608</MaxLength>
+                              <Format>SingleLineOfText</Format>
+                            </parameters>
+                          </control>
+                        </cell>
+                      </row>
+                      <row>
+                        <cell id="{C3449611-6E95-4EFA-9711-88D769B022C6}" visible="true" rowspan="1">
+                          <labels>
+                            <label description="Filter 2" languagecode="1033" />
+                          </labels>
+                          <control uniqueid="{0608EDEC-87B4-4993-AF86-7D739D39159E}" id="pl_filter_lbl_2" classid="{39354E4A-5015-4D74-8031-EA9EB73A1322}" isunbound="true">
+                            <parameters>
+                              <IsTitle>false</IsTitle>
+                            </parameters>
+                          </control>
+                        </cell>
+                      </row>
+                      <row>
+                        <cell id="{F1F55447-4DEF-4AAC-A276-EE9264715E4C}" visible="true">
+                          <labels>
+                            <label description="" languagecode="1033" />
+                          </labels>
+                          <control uniqueid="{6F2758CC-03FE-4144-822F-47E6329686DC}" id="pl_advfind_2" classid="{F9A8A302-114E-466A-B582-6771B2AE0D92}" disabled="false" isunbound="true">
+                            <parameters>
+                              <MaxLength>8388608</MaxLength>
+                              <Format>SingleLineOfText</Format>
+                            </parameters>
+                          </control>
+                        </cell>
+                      </row>
+                      <row>
+                        <cell id="{5BEA32BE-C3BA-47D9-9C36-23094DC253CA}" visible="true" rowspan="1">
+                          <labels>
+                            <label description="Filter 3" languagecode="1033" />
+                          </labels>
+                          <control uniqueid="{7A823EFD-37AE-41C7-A4C4-EBBF08F167F0}" id="pl_filter_lbl_3" classid="{39354E4A-5015-4D74-8031-EA9EB73A1322}" isunbound="true">
+                            <parameters>
+                              <IsTitle>false</IsTitle>
+                            </parameters>
+                          </control>
+                        </cell>
+                      </row>
+                      <row>
+                        <cell id="{6EC7890C-CB3D-4B35-8A1C-2165735F2EAD}" visible="true">
+                          <labels>
+                            <label description="" languagecode="1033" />
+                          </labels>
+                          <control uniqueid="{FA2F3609-C794-497B-AA51-F01EB22962C4}" id="pl_advfind_3" classid="{F9A8A302-114E-466A-B582-6771B2AE0D92}" disabled="false" isunbound="true">
+                            <parameters>
+                              <MaxLength>8388608</MaxLength>
+                              <Format>SingleLineOfText</Format>
+                            </parameters>
+                          </control>
+                        </cell>
+                      </row>
+                      <row>
+                        <cell id="{30BBDA3E-3F42-46D9-9BFB-514FE6AA7546}" visible="true" rowspan="1">
+                          <labels>
+                            <label description="Filter 4" languagecode="1033" />
+                          </labels>
+                          <control uniqueid="{10B3FD5B-52C4-4B2F-8FE7-B9EA3E291F46}" id="pl_filter_lbl_4" classid="{39354E4A-5015-4D74-8031-EA9EB73A1322}" isunbound="true">
+                            <parameters>
+                              <IsTitle>false</IsTitle>
+                            </parameters>
+                          </control>
+                        </cell>
+                      </row>
+                      <row>
+                        <cell id="{10764A8B-4B1E-4B7A-BB23-D3E2D51E56EB}" visible="true">
+                          <labels>
+                            <label description="" languagecode="1033" />
+                          </labels>
+                          <control uniqueid="{BECD90E7-B471-4CF2-BAB2-28BDBE71F480}" id="pl_advfind_4" classid="{F9A8A302-114E-466A-B582-6771B2AE0D92}" disabled="false" isunbound="true">
+                            <parameters>
+                              <MaxLength>8388608</MaxLength>
+                              <Format>SingleLineOfText</Format>
+                            </parameters>
+                          </control>
+                        </cell>
+                      </row>
+                      <row>
+                        <cell id="{21BEDDE8-50F1-4BDC-885E-019CE98F9A5C}" visible="true" rowspan="1">
+                          <labels>
+                            <label description="Filter 5" languagecode="1033" />
+                          </labels>
+                          <control uniqueid="{C352854E-C742-484A-AE6A-79D2926D41BC}" id="pl_filter_lbl_5" classid="{39354E4A-5015-4D74-8031-EA9EB73A1322}" isunbound="true">
+                            <parameters>
+                              <IsTitle>false</IsTitle>
+                            </parameters>
+                          </control>
+                        </cell>
+                      </row>
+                      <row>
+                        <cell id="{59348498-C21D-48D5-8C5D-53C925365683}" visible="true">
+                          <labels>
+                            <label description="" languagecode="1033" />
+                          </labels>
+                          <control uniqueid="{032CDB10-CB62-4B40-943B-4D3BC010755E}" id="pl_advfind_5" classid="{F9A8A302-114E-466A-B582-6771B2AE0D92}" disabled="false" isunbound="true">
+                            <parameters>
+                              <MaxLength>8388608</MaxLength>
+                              <Format>SingleLineOfText</Format>
+                            </parameters>
+                          </control>
+                        </cell>
+                      </row>
+                    </rows>
+                  </section>
+                </sections>
+              </column>
+            </columns>
+          </tab>
+        </tabs>
+        <footer id="{C8F7BB85-7BF2-4E11-A78B-19EF5BDB19AC}">
+          <rows>
+            <row>
+              <cell id="{D2C9D493-57DB-4AAF-85CA-4EC429828DA1}" visible="true">
+                <labels>
+                  <label description="Run Report" languagecode="1033" />
+                </labels>
+                <control uniqueid="{231AA772-E3B7-41D0-B7EB-282EC9AB7819}" id="pl_btn_run" classid="{00AD73DA-BD4D-49C6-88A8-2F4F4CAD4A20}" disabled="false" isunbound="true" />
+              </cell>
+              <cell id="{63E246D7-303F-4A75-AA97-535E80E05589}" visible="true">
+                <labels>
+                  <label description="Cancel" languagecode="1033" />
+                </labels>
+                <control uniqueid="{60E1D80A-8664-4000-8381-991D4882FF1C}" id="pl_btn_cancel" classid="{00AD73DA-BD4D-49C6-88A8-2F4F4CAD4A20}" disabled="false" isunbound="true" />
+              </cell>
+            </row>
+          </rows>
+        </footer>
+        <controlDescriptions>
+          <controlDescription forControl="{E170F51F-965B-42D8-BC80-5A865F06CD54}">
+            <customControl name="MscrmControls.ConditionBuilder.ConditionBuilderControl" formFactor="0">
+              <parameters>
+                <entitylogicalname type="SingleLine.Text">pl_entity_1</entitylogicalname>
+                <fetchxml type="SingleLine.Text">pl_fetchxml_1</fetchxml>
+                <isvalid type="Boolean">pl_isvalid_1</isvalid>
+                <validationerrormessage type="SingleLine.Text">pl_errmsg_1</validationerrormessage>
+              </parameters>
+            </customControl>
+            <customControl name="MscrmControls.ConditionBuilder.ConditionBuilderControl" formFactor="1">
+              <parameters>
+                <entitylogicalname type="SingleLine.Text">pl_entity_1</entitylogicalname>
+                <fetchxml type="SingleLine.Text">pl_fetchxml_1</fetchxml>
+                <isvalid type="Boolean">pl_isvalid_1</isvalid>
+                <validationerrormessage type="SingleLine.Text">pl_errmsg_1</validationerrormessage>
+              </parameters>
+            </customControl>
+            <customControl name="MscrmControls.ConditionBuilder.ConditionBuilderControl" formFactor="2">
+              <parameters>
+                <entitylogicalname type="SingleLine.Text">pl_entity_1</entitylogicalname>
+                <fetchxml type="SingleLine.Text">pl_fetchxml_1</fetchxml>
+                <isvalid type="Boolean">pl_isvalid_1</isvalid>
+                <validationerrormessage type="SingleLine.Text">pl_errmsg_1</validationerrormessage>
+              </parameters>
+            </customControl>
+            <customControl name="MscrmControls.ConditionBuilder.ConditionBuilderControl" formFactor="3">
+              <parameters>
+                <entitylogicalname type="SingleLine.Text">pl_entity_1</entitylogicalname>
+                <fetchxml type="SingleLine.Text">pl_fetchxml_1</fetchxml>
+                <isvalid type="Boolean">pl_isvalid_1</isvalid>
+                <validationerrormessage type="SingleLine.Text">pl_errmsg_1</validationerrormessage>
+              </parameters>
+            </customControl>
+          </controlDescription>
+          <controlDescription forControl="{6F2758CC-03FE-4144-822F-47E6329686DC}">
+            <customControl name="MscrmControls.ConditionBuilder.ConditionBuilderControl" formFactor="0">
+              <parameters>
+                <entitylogicalname type="SingleLine.Text">pl_entity_2</entitylogicalname>
+                <fetchxml type="SingleLine.Text">pl_fetchxml_2</fetchxml>
+                <isvalid type="Boolean">pl_isvalid_2</isvalid>
+                <validationerrormessage type="SingleLine.Text">pl_errmsg_2</validationerrormessage>
+              </parameters>
+            </customControl>
+            <customControl name="MscrmControls.ConditionBuilder.ConditionBuilderControl" formFactor="1">
+              <parameters>
+                <entitylogicalname type="SingleLine.Text">pl_entity_2</entitylogicalname>
+                <fetchxml type="SingleLine.Text">pl_fetchxml_2</fetchxml>
+                <isvalid type="Boolean">pl_isvalid_2</isvalid>
+                <validationerrormessage type="SingleLine.Text">pl_errmsg_2</validationerrormessage>
+              </parameters>
+            </customControl>
+            <customControl name="MscrmControls.ConditionBuilder.ConditionBuilderControl" formFactor="2">
+              <parameters>
+                <entitylogicalname type="SingleLine.Text">pl_entity_2</entitylogicalname>
+                <fetchxml type="SingleLine.Text">pl_fetchxml_2</fetchxml>
+                <isvalid type="Boolean">pl_isvalid_2</isvalid>
+                <validationerrormessage type="SingleLine.Text">pl_errmsg_2</validationerrormessage>
+              </parameters>
+            </customControl>
+            <customControl name="MscrmControls.ConditionBuilder.ConditionBuilderControl" formFactor="3">
+              <parameters>
+                <entitylogicalname type="SingleLine.Text">pl_entity_2</entitylogicalname>
+                <fetchxml type="SingleLine.Text">pl_fetchxml_2</fetchxml>
+                <isvalid type="Boolean">pl_isvalid_2</isvalid>
+                <validationerrormessage type="SingleLine.Text">pl_errmsg_2</validationerrormessage>
+              </parameters>
+            </customControl>
+          </controlDescription>
+          <controlDescription forControl="{FA2F3609-C794-497B-AA51-F01EB22962C4}">
+            <customControl name="MscrmControls.ConditionBuilder.ConditionBuilderControl" formFactor="0">
+              <parameters>
+                <entitylogicalname type="SingleLine.Text">pl_entity_3</entitylogicalname>
+                <fetchxml type="SingleLine.Text">pl_fetchxml_3</fetchxml>
+                <isvalid type="Boolean">pl_isvalid_3</isvalid>
+                <validationerrormessage type="SingleLine.Text">pl_errmsg_3</validationerrormessage>
+              </parameters>
+            </customControl>
+            <customControl name="MscrmControls.ConditionBuilder.ConditionBuilderControl" formFactor="1">
+              <parameters>
+                <entitylogicalname type="SingleLine.Text">pl_entity_3</entitylogicalname>
+                <fetchxml type="SingleLine.Text">pl_fetchxml_3</fetchxml>
+                <isvalid type="Boolean">pl_isvalid_3</isvalid>
+                <validationerrormessage type="SingleLine.Text">pl_errmsg_3</validationerrormessage>
+              </parameters>
+            </customControl>
+            <customControl name="MscrmControls.ConditionBuilder.ConditionBuilderControl" formFactor="2">
+              <parameters>
+                <entitylogicalname type="SingleLine.Text">pl_entity_3</entitylogicalname>
+                <fetchxml type="SingleLine.Text">pl_fetchxml_3</fetchxml>
+                <isvalid type="Boolean">pl_isvalid_3</isvalid>
+                <validationerrormessage type="SingleLine.Text">pl_errmsg_3</validationerrormessage>
+              </parameters>
+            </customControl>
+            <customControl name="MscrmControls.ConditionBuilder.ConditionBuilderControl" formFactor="3">
+              <parameters>
+                <entitylogicalname type="SingleLine.Text">pl_entity_3</entitylogicalname>
+                <fetchxml type="SingleLine.Text">pl_fetchxml_3</fetchxml>
+                <isvalid type="Boolean">pl_isvalid_3</isvalid>
+                <validationerrormessage type="SingleLine.Text">pl_errmsg_3</validationerrormessage>
+              </parameters>
+            </customControl>
+          </controlDescription>
+          <controlDescription forControl="{BECD90E7-B471-4CF2-BAB2-28BDBE71F480}">
+            <customControl name="MscrmControls.ConditionBuilder.ConditionBuilderControl" formFactor="0">
+              <parameters>
+                <entitylogicalname type="SingleLine.Text">pl_entity_4</entitylogicalname>
+                <fetchxml type="SingleLine.Text">pl_fetchxml_4</fetchxml>
+                <isvalid type="Boolean">pl_isvalid_4</isvalid>
+                <validationerrormessage type="SingleLine.Text">pl_errmsg_4</validationerrormessage>
+              </parameters>
+            </customControl>
+            <customControl name="MscrmControls.ConditionBuilder.ConditionBuilderControl" formFactor="1">
+              <parameters>
+                <entitylogicalname type="SingleLine.Text">pl_entity_4</entitylogicalname>
+                <fetchxml type="SingleLine.Text">pl_fetchxml_4</fetchxml>
+                <isvalid type="Boolean">pl_isvalid_4</isvalid>
+                <validationerrormessage type="SingleLine.Text">pl_errmsg_4</validationerrormessage>
+              </parameters>
+            </customControl>
+            <customControl name="MscrmControls.ConditionBuilder.ConditionBuilderControl" formFactor="2">
+              <parameters>
+                <entitylogicalname type="SingleLine.Text">pl_entity_4</entitylogicalname>
+                <fetchxml type="SingleLine.Text">pl_fetchxml_4</fetchxml>
+                <isvalid type="Boolean">pl_isvalid_4</isvalid>
+                <validationerrormessage type="SingleLine.Text">pl_errmsg_4</validationerrormessage>
+              </parameters>
+            </customControl>
+            <customControl name="MscrmControls.ConditionBuilder.ConditionBuilderControl" formFactor="3">
+              <parameters>
+                <entitylogicalname type="SingleLine.Text">pl_entity_4</entitylogicalname>
+                <fetchxml type="SingleLine.Text">pl_fetchxml_4</fetchxml>
+                <isvalid type="Boolean">pl_isvalid_4</isvalid>
+                <validationerrormessage type="SingleLine.Text">pl_errmsg_4</validationerrormessage>
+              </parameters>
+            </customControl>
+          </controlDescription>
+          <controlDescription forControl="{032CDB10-CB62-4B40-943B-4D3BC010755E}">
+            <customControl name="MscrmControls.ConditionBuilder.ConditionBuilderControl" formFactor="0">
+              <parameters>
+                <entitylogicalname type="SingleLine.Text">pl_entity_5</entitylogicalname>
+                <fetchxml type="SingleLine.Text">pl_fetchxml_5</fetchxml>
+                <isvalid type="Boolean">pl_isvalid_5</isvalid>
+                <validationerrormessage type="SingleLine.Text">pl_errmsg_5</validationerrormessage>
+              </parameters>
+            </customControl>
+            <customControl name="MscrmControls.ConditionBuilder.ConditionBuilderControl" formFactor="1">
+              <parameters>
+                <entitylogicalname type="SingleLine.Text">pl_entity_5</entitylogicalname>
+                <fetchxml type="SingleLine.Text">pl_fetchxml_5</fetchxml>
+                <isvalid type="Boolean">pl_isvalid_5</isvalid>
+                <validationerrormessage type="SingleLine.Text">pl_errmsg_5</validationerrormessage>
+              </parameters>
+            </customControl>
+            <customControl name="MscrmControls.ConditionBuilder.ConditionBuilderControl" formFactor="2">
+              <parameters>
+                <entitylogicalname type="SingleLine.Text">pl_entity_5</entitylogicalname>
+                <fetchxml type="SingleLine.Text">pl_fetchxml_5</fetchxml>
+                <isvalid type="Boolean">pl_isvalid_5</isvalid>
+                <validationerrormessage type="SingleLine.Text">pl_errmsg_5</validationerrormessage>
+              </parameters>
+            </customControl>
+            <customControl name="MscrmControls.ConditionBuilder.ConditionBuilderControl" formFactor="3">
+              <parameters>
+                <entitylogicalname type="SingleLine.Text">pl_entity_5</entitylogicalname>
+                <fetchxml type="SingleLine.Text">pl_fetchxml_5</fetchxml>
+                <isvalid type="Boolean">pl_isvalid_5</isvalid>
+                <validationerrormessage type="SingleLine.Text">pl_errmsg_5</validationerrormessage>
+              </parameters>
+            </customControl>
+          </controlDescription>
+        </controlDescriptions>
+      </form>
+    </forms>
+  </FormXml>
+</Dialog>

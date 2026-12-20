@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "modern-report": {
+      "command": "devkit",
+      "args": [
+        "mcp",
+        "devkit-anti-modern-report"
+      ]
+    }
+  }
+}

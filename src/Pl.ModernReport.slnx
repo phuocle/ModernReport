@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Pl.ModernReport.WebResource/Pl.ModernReport.WebResource.csproj" />
+  <Project Path="Pl.ModernReport.SolutionPackager/Pl.ModernReport.SolutionPackager.csproj" />
+</Solution>

@@ -311,6 +311,7 @@ FakesAssemblies/
 # Node.js Tools for Visual Studio
 .ntvs_analysis.dat
 node_modules/
+coverage/
 
 # Visual Studio 6 build log
 *.plg
@@ -424,3 +425,12 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# Local secrets & DevKit MCP working cache
+.env
+.env.*
+.devkit/
+
+# Personal notes & local SolutionPackager ZIP exports (published via GitHub Releases)
+docs/
+Solutions-Extract/

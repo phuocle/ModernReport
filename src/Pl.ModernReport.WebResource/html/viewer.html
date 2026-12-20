@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modern Report Viewer</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #fafafa;
+      --border: #e1dfdd;
+      --text: #242424;
+      --muted: #616161;
+      --brand: #0f6cbd;
+      --brand-hover: #115ea3;
+      --brand-soft: #eff6fc;
+      --danger: #c50f1f;
+      --danger-bg: #fdf3f4;
+      --danger-border: #eeacb2;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%; overflow: hidden;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+    }
+    body { display: flex; flex-direction: column; }
+
+    .header {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      min-height: 44px; padding: 6px 14px;
+      background: var(--bg); border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .title-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .title {
+      font-size: 14px; font-weight: 600; color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 480px;
+    }
+    .controls { display: flex; align-items: center; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid #d1d1d1; background: #ffffff; color: var(--text);
+      padding: 5px 10px; border-radius: 4px; font-size: 12px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn:hover { background: #f5f5f5; }
+    .btn.primary { background: var(--brand); border-color: var(--brand); color: #ffffff; }
+    .btn.primary:hover { background: var(--brand-hover); }
+    .btn.active { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
+
+    .gh-wrap { position: relative; display: inline-flex; align-items: center; }
+    .btn-icon {
+      border: 1px solid #d1d1d1; background: #ffffff; color: #24292f;
+      width: 28px; height: 28px; padding: 0; border-radius: 4px;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      text-decoration: none;
+    }
+    .btn-icon:hover { background: #f5f5f5; border-color: #b3b3b3; color: #0f6cbd; }
+    .gh-tooltip {
+      position: absolute; top: calc(100% + 8px); right: 0; width: 252px;
+      padding: 10px 12px; border-radius: 8px;
+      background: #1f2328; color: #f0f6fc;
+      border: 1px solid #30363d; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
+      font-size: 12px; line-height: 1.45; z-index: 30;
+      opacity: 0; visibility: hidden; transform: translateY(-4px);
+      transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s ease;
+      pointer-events: none;
+    }
+    .gh-wrap:hover .gh-tooltip,
+    .gh-wrap:focus-within .gh-tooltip {
+      opacity: 1; visibility: visible; transform: translateY(0);
+    }
+    .gh-tt-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid #30363d;
+    }
+    .gh-tt-title { font-weight: 600; font-size: 12.5px; color: #ffffff; }
+    .gh-tt-ver {
+      font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 999px;
+      background: rgba(15, 108, 189, 0.28); color: #79c0ff; border: 1px solid rgba(121, 192, 255, 0.35);
+    }
+    .gh-tt-row { display: flex; justify-content: space-between; gap: 8px; margin-top: 3px; font-size: 11.5px; }
+    .gh-tt-label { color: #8b949e; }
+    .gh-tt-val { color: #e6edf3; font-weight: 500; text-align: right; }
+    .gh-tt-foot { margin-top: 7px; font-size: 11px; color: #79c0ff; }
+
+    .stage { flex: 1; position: relative; min-height: 0; background: #ffffff; }
+    iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+    .overlay {
+      position: absolute; inset: 0; background: rgba(255, 255, 255, 0.94);
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      gap: 12px; z-index: 10; padding: 24px;
+    }
+    .overlay.show { display: flex; }
+    .spinner {
+      width: 30px; height: 30px; border: 3px solid #dbeafe; border-top-color: var(--brand);
+      border-radius: 50%; animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text { font-size: 13px; color: var(--muted); font-weight: 500; }
+
+    .error-card {
+      max-width: 640px; width: 100%; background: var(--danger-bg);
+      border: 1px solid var(--danger-border); border-radius: 8px; padding: 18px 20px;
+    }
+    .error-card h3 { margin: 0 0 6px; font-size: 15px; color: var(--danger); }
+    .error-card p { margin: 0 0 12px; font-size: 13px; color: #3b0a0e; }
+    .error-card pre {
+      margin: 10px 0 0; padding: 10px; background: #ffffff; border: 1px solid var(--danger-border);
+      border-radius: 6px; font-size: 11.5px; max-height: 220px; overflow: auto;
+      white-space: pre-wrap; display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="title-wrap">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="3" fill="#eff6fc" stroke="#0f6cbd" stroke-width="1.8"/>
+        <path d="M8 16v-5M12 16V8M16 16v-3" stroke="#0f6cbd" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span class="title" id="reportTitle">Loading report...</span>
+    </div>
+    <div class="controls">
+      <button class="btn" id="btnEditFilter" type="button" style="display:none;">Edit Filter</button>
+      <button class="btn primary" id="btnDownloadPdf" type="button">Download PDF</button>
+      <button class="btn" id="btnReload" type="button">Reload</button>
+      <div class="gh-wrap">
+        <a class="btn-icon" id="btnGithub" href="https://github.com/phuocle/ModernReport" target="_blank" rel="noopener noreferrer" aria-label="Modern Report Viewer on GitHub (v1.0.0.0 by Phuoc Le)">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+          </svg>
+        </a>
+        <div class="gh-tooltip" role="tooltip">
+          <div class="gh-tt-head">
+            <span class="gh-tt-title">Modern Report Viewer</span>
+            <span class="gh-tt-ver">v1.0.0.0</span>
+          </div>
+          <div class="gh-tt-row"><span class="gh-tt-label">Author</span><span class="gh-tt-val">Phuoc Le</span></div>
+          <div class="gh-tt-row"><span class="gh-tt-label">GitHub</span><span class="gh-tt-val">phuocle/ModernReport</span></div>
+          <div class="gh-tt-row"><span class="gh-tt-label">License</span><span class="gh-tt-val">MIT (Open Source)</span></div>
+          <div class="gh-tt-foot">Click to open GitHub repository &rarr;</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="overlay show" id="loadingOverlay">
+      <div class="spinner"></div>
+      <div class="loading-text" id="loadingText">Preparing report...</div>
+    </div>
+    <div class="overlay" id="errorOverlay">
+      <div class="error-card">
+        <h3>Unable to render report</h3>
+        <p id="errorMessage"></p>
+        <div style="display:flex;gap:8px;">
+          <button class="btn primary" id="btnRetry" type="button">Retry</button>
+          <button class="btn" id="btnShowDetails" type="button">Technical Details</button>
+        </div>
+        <pre id="errorDetails"></pre>
+      </div>
+    </div>
+    <iframe id="rsFrame" name="rsFrame" title="SSRS Report Viewer"></iframe>
+  </div>
+
+  <form id="rsForm" method="POST" target="rsFrame" style="display:none;"></form>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const qs = new URLSearchParams(window.location.search);
+      const params = qs.has("data") ? new URLSearchParams(qs.get("data")) : qs;
+
+      const reportId = cleanGuid(params.get("reportId"));
+      const entityName = String(params.get("entity") || "").trim().toLowerCase();
+      let rawIds = String(params.get("recordIds") || "");
+      const ctxKey = String(params.get("ctxKey") || "").trim();
+      if (!rawIds && ctxKey) {
+        try {
+          // Prune expired pl_mr_* entries opportunistically
+          const now = Date.now();
+          for (let i = localStorage.length - 1; i >= 0; i--) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith("pl_mr_") && k !== ctxKey) {
+              try {
+                const parsed = JSON.parse(localStorage.getItem(k) || "");
+                if (parsed && parsed.exp && parsed.exp < now) localStorage.removeItem(k);
+              } catch {
+                localStorage.removeItem(k);
+              }
+            }
+          }
+          const stored = localStorage.getItem(ctxKey);
+          if (stored) {
+            localStorage.removeItem(ctxKey);
+            try {
+              const parsed = JSON.parse(stored);
+              rawIds = String(parsed?.ids || "");
+            } catch {
+              rawIds = stored;
+            }
+          }
+        } catch {}
+        if (!rawIds) {
+          try {
+            rawIds = sessionStorage.getItem(ctxKey) || "";
+          } catch {}
+        }
+      }
+      const recordIds = rawIds
+        .split(",")
+        .map(cleanGuid)
+        .filter(Boolean);
+      let currentMode = (params.get("mode") || (recordIds.length > 0 ? "selected" : "all")).toLowerCase();
+
+      const elTitle = document.getElementById("reportTitle");
+      const btnEditFilter = document.getElementById("btnEditFilter");
+      const btnDownloadPdf = document.getElementById("btnDownloadPdf");
+      const btnReload = document.getElementById("btnReload");
+      if (params.get("enablePdf") === "0") {
+        btnDownloadPdf.style.display = "none";
+      }
+      const elLoading = document.getElementById("loadingOverlay");
+      const elLoadingText = document.getElementById("loadingText");
+      const elError = document.getElementById("errorOverlay");
+      const elErrorMsg = document.getElementById("errorMessage");
+      const elErrorDetails = document.getElementById("errorDetails");
+      const rsFrame = document.getElementById("rsFrame");
+      const rsForm = document.getElementById("rsForm");
+
+      let state = null;
+      let isSubmitting = false;
+      let activeCustomFilterXml = "";
+      let lastRenderedFilterXml = "";
+
+      const filterKey = String(params.get("filterKey") || "").trim();
+      if (filterKey) {
+        try {
+          const now = Date.now();
+          for (let i = localStorage.length - 1; i >= 0; i--) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith("pl_mrf_") && k !== filterKey) {
+              try {
+                const p = JSON.parse(localStorage.getItem(k) || "");
+                if (p && p.exp && p.exp < now) localStorage.removeItem(k);
+              } catch {
+                localStorage.removeItem(k);
+              }
+            }
+          }
+          const stored = localStorage.getItem(filterKey);
+          if (stored) {
+            localStorage.removeItem(filterKey);
+            try {
+              const parsed = JSON.parse(stored);
+              activeCustomFilterXml = String(parsed?.xml || "");
+            } catch {
+              activeCustomFilterXml = stored;
+            }
+          }
+        } catch {}
+        if (!activeCustomFilterXml) {
+          try {
+            activeCustomFilterXml = sessionStorage.getItem(filterKey) || "";
+          } catch {}
+        }
+      }
+
+      function sanitizePdfFileName(name) {
+        const cleaned = String(name || "Report")
+          .replace(/[\\/:*?"<>|]+/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+        return cleaned || "Report";
+      }
+
+      function extractReportPdfExportUrl(rsHtml, origin, safeBaseName) {
+        const exportBaseMatch = rsHtml.match(/"ExportUrlBase"\s*:\s*"([^"]+)"/i);
+        if (exportBaseMatch && exportBaseMatch[1]) {
+          let baseUrl = exportBaseMatch[1];
+          try {
+            baseUrl = JSON.parse(`"${baseUrl}"`);
+          } catch {
+            baseUrl = baseUrl.replace(/\\u0026/gi, "&").replace(/\\\//g, "/");
+          }
+          const absoluteBase = baseUrl.startsWith("http")
+            ? baseUrl
+            : (baseUrl.startsWith("/") ? `${origin}${baseUrl}` : `${origin}/${baseUrl}`);
+          return /Format=$/i.test(absoluteBase) ? `${absoluteBase}PDF` : `${absoluteBase}&Format=PDF`;
+        }
+        const normalized = rsHtml.replace(/\\u0026/gi, "&").replace(/&amp;/gi, "&");
+        const sessionMatch = normalized.match(/ReportSession=([^&"'\s<>\\]+)/i);
+        const controlMatch = normalized.match(/ControlID=([^&"'\s<>\\]+)/i);
+        if (sessionMatch && controlMatch) {
+          return `${origin}/Reserved.ReportViewerWebControl.axd?ReportSession=${encodeURIComponent(sessionMatch[1])}&ControlID=${encodeURIComponent(controlMatch[1])}&Culture=1033&UICulture=1033&ReportStack=1&OpType=Export&FileName=${encodeURIComponent(safeBaseName)}&ContentDisposition=AlwaysAttachment&Format=PDF`;
+        }
+        return null;
+      }
+
+      function tryGetLiveFramePdfExportUrl(origin, safeBaseName) {
+        try {
+          const frameDoc = rsFrame.contentDocument;
+          if (!frameDoc) return null;
+          const html = frameDoc.documentElement ? frameDoc.documentElement.innerHTML : "";
+          if (!html) return null;
+          return extractReportPdfExportUrl(html, origin, safeBaseName);
+        } catch {
+          return null;
+        }
+      }
+
+      async function fetchAndSavePdf(exportUrl, safeBaseName) {
+        const pdfRes = await fetch(exportUrl, { credentials: "same-origin" });
+        const ct = String(pdfRes.headers.get("content-type") || "").toLowerCase();
+        if (!pdfRes.ok || (!ct.includes("pdf") && !ct.includes("octet-stream"))) {
+          throw new Error(`PDF export failed (HTTP ${pdfRes.status}, content-type: ${ct || "unknown"}).`);
+        }
+
+        const blob = await pdfRes.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        try {
+          const a = document.createElement("a");
+          a.href = blobUrl;
+          a.download = `${safeBaseName}.pdf`;
+          a.style.display = "none";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        } finally {
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+        }
+      }
+
+      async function downloadCurrentPdf() {
+        if (!state) return;
+        const safeBaseName = sanitizePdfFileName(state.report.name || "Report");
+        const origin = window.location.origin;
+        btnDownloadPdf.disabled = true;
+        showLoading(`Exporting "${safeBaseName}.pdf"...`);
+        try {
+          // Fast path: reuse live same-origin SSRS session from rsFrame (preserves user-entered parameters & drill-downs)
+          const liveExportUrl = tryGetLiveFramePdfExportUrl(origin, safeBaseName);
+          if (liveExportUrl) {
+            try {
+              await fetchAndSavePdf(liveExportUrl, safeBaseName);
+              hideLoading();
+              return;
+            } catch {
+              // Session expired or unavailable -> fall back to fresh server render
+            }
+          }
+
+          const maxAttempts = 2;
+          let lastErr = null;
+          for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+            try {
+              let viewerUrl = `/crmreports/viewer/viewer.aspx?action=run&id=%7b${encodeURIComponent(reportId)}%7d`;
+              if (state.hasPreFilter && currentMode === "selected" && recordIds.length > 0 && state.etc) {
+                viewerUrl += `&context=records&recordstype=${state.etc}&records=${encodeURIComponent(recordIds.map(id => "{" + id.toUpperCase() + "}").join(";"))}`;
+              }
+
+              const htmlRes = await fetch(origin + viewerUrl, { credentials: "same-origin" });
+              if (!htmlRes.ok) throw new Error(`viewer.aspx returned HTTP ${htmlRes.status}`);
+              const htmlText = await htmlRes.text();
+              const doc = new DOMParser().parseFromString(htmlText, "text/html");
+              const forms = Array.from(doc.querySelectorAll("form"));
+              const targetForm = forms.find(f => /rsviewer/i.test(f.getAttribute("action") || ""))
+                || doc.getElementById("renderForm")
+                || forms[0];
+              if (!targetForm) throw new Error("Could not locate SSRS renderForm.");
+
+              const actionAttr = targetForm.getAttribute("action") || "/CRMReports/rsviewer/reportviewer.aspx";
+              const actionUrl = actionAttr.startsWith("http")
+                ? actionAttr
+                : (actionAttr.startsWith("/") ? origin + actionAttr : origin + "/crmreports/viewer/" + actionAttr);
+
+              const postFields = {};
+              Array.from(targetForm.querySelectorAll("input, textarea, select")).forEach(el => {
+                const name = el.getAttribute("name");
+                if (name) postFields[name] = el.value ?? el.getAttribute("value") ?? "";
+              });
+
+              if (state.hasPreFilter) {
+                postFields["CRM_Filter"] = activeCustomFilterXml
+                  || buildCrmFilter(state.report.defaultfilter, entityName, state.pk, recordIds, currentMode);
+                postFields["CRM_FilterText"] = currentMode === "selected" && recordIds.length > 0
+                  ? `${entityName}: ${recordIds.length} selected record(s)`
+                  : `${entityName}: All records`;
+              }
+
+              const body = new URLSearchParams();
+              for (const [k, v] of Object.entries(postFields)) body.append(k, String(v));
+
+              const rsRes = await fetch(actionUrl, {
+                method: "POST",
+                credentials: "same-origin",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: body.toString()
+              });
+              if (!rsRes.ok) throw new Error(`reportviewer.aspx returned HTTP ${rsRes.status}`);
+              const rsHtml = await rsRes.text();
+
+              const exportUrl = extractReportPdfExportUrl(rsHtml, origin, safeBaseName);
+              if (!exportUrl) throw new Error("Could not extract ExportUrlBase / ReportSession.");
+
+              await fetchAndSavePdf(exportUrl, safeBaseName);
+              hideLoading();
+              return;
+            } catch (err) {
+              lastErr = err;
+            }
+          }
+          throw lastErr || new Error("PDF export failed.");
+        } catch (err) {
+          showError("Failed to download PDF: " + (err?.message || err), String(err?.stack || err));
+        } finally {
+          btnDownloadPdf.disabled = false;
+        }
+      }
+
+      function cleanGuid(v) {
+        return String(v || "").replace(/[{}]/g, "").trim().toLowerCase();
+      }
+
+      function showLoading(msg) {
+        elError.classList.remove("show");
+        elLoadingText.textContent = msg || "Preparing report...";
+        elLoading.classList.add("show");
+      }
+
+      function hideLoading() {
+        elLoading.classList.remove("show");
+      }
+
+      function showError(msg, details) {
+        hideLoading();
+        elErrorMsg.textContent = msg;
+        elErrorDetails.textContent = details || msg;
+        elErrorDetails.style.display = "none";
+        elError.classList.add("show");
+      }
+
+      async function apiGet(path) {
+        const res = await fetch(window.location.origin + path, {
+          credentials: "same-origin",
+          headers: {
+            "Accept": "application/json",
+            "OData-MaxVersion": "4.0",
+            "OData-Version": "4.0"
+          }
+        });
+        if (!res.ok) {
+          throw new Error(`GET ${path} failed (HTTP ${res.status}): ${(await res.text()).substring(0, 400)}`);
+        }
+        return res.json();
+      }
+
+      function buildCrmFilter(defaultFilterXml, targetEntity, primaryIdAttr, ids, mode) {
+        if (!defaultFilterXml || !defaultFilterXml.trim()) return "";
+        const xmlDoc = new DOMParser().parseFromString(defaultFilterXml, "text/xml");
+        if (xmlDoc.querySelector("parsererror")) {
+          throw new Error("Invalid report defaultfilter XML.");
+        }
+
+        const reportEntities = Array.from(xmlDoc.getElementsByTagName("ReportEntity"));
+        const matched = reportEntities.find(re => {
+          const ent = re.getElementsByTagName("entity")[0];
+          return ent && String(ent.getAttribute("name") || "").toLowerCase() === targetEntity;
+        }) || reportEntities[0];
+
+        if (mode === "selected" && ids.length > 0 && matched) {
+          const ent = matched.getElementsByTagName("entity")[0];
+          if (ent) {
+            Array.from(ent.childNodes)
+              .filter(n => n.nodeType === 1 && n.nodeName === "filter")
+              .forEach(f => ent.removeChild(f));
+
+            const filterEl = xmlDoc.createElement("filter");
+            filterEl.setAttribute("type", "and");
+            const condEl = xmlDoc.createElement("condition");
+            condEl.setAttribute("attribute", primaryIdAttr);
+            if (ids.length === 1) {
+              condEl.setAttribute("operator", "eq");
+              condEl.setAttribute("value", "{" + ids[0].toUpperCase() + "}");
+            } else {
+              condEl.setAttribute("operator", "in");
+              for (const id of ids) {
+                const valEl = xmlDoc.createElement("value");
+                valEl.textContent = "{" + id.toUpperCase() + "}";
+                condEl.appendChild(valEl);
+              }
+            }
+            filterEl.appendChild(condEl);
+            ent.appendChild(filterEl);
+          }
+        } else if (mode === "all") {
+          // Strip empty placeholder conditions (e.g. OOB Account Summary's <condition attribute="accountid" operator="eq" />)
+          Array.from(xmlDoc.getElementsByTagName("condition")).forEach(c => {
+            const op = String(c.getAttribute("operator") || "").toLowerCase();
+            const hasVal = (c.hasAttribute("value") && c.getAttribute("value") !== "") ||
+              c.getElementsByTagName("value").length > 0;
+            if ((op === "eq" || op === "in") && !hasVal && c.parentNode) {
+              c.parentNode.removeChild(c);
+            }
+          });
+        }
+
+        return new XMLSerializer().serializeToString(xmlDoc);
+      }
+
+      function getParentXrm() {
+        try {
+          if (window.parent && window.parent !== window && window.parent.Xrm) {
+            return window.parent.Xrm;
+          }
+        } catch {}
+        return null;
+      }
+
+      async function openVisualFilterDialog() {
+        const xrm = getParentXrm();
+        if (!state || !state.hasPreFilter || !xrm?.Navigation?.openDialog) return;
+
+        const currentXml = (activeCustomFilterXml && activeCustomFilterXml.trim())
+          || (lastRenderedFilterXml && lastRenderedFilterXml.trim())
+          || buildCrmFilter(state.report.defaultfilter, entityName, state.pk, recordIds, currentMode);
+
+        const xmlDoc = new DOMParser().parseFromString(currentXml, "text/xml");
+        if (xmlDoc.querySelector("parsererror")) {
+          showError("Invalid current Filter XML.", xmlDoc.querySelector("parsererror").textContent);
+          return;
+        }
+
+        const reportEntities = Array.from(xmlDoc.getElementsByTagName("ReportEntity"));
+        const items = [];
+        for (const re of reportEntities) {
+          const fetchEl = re.getElementsByTagName("fetch")[0];
+          const entEl = fetchEl ? fetchEl.getElementsByTagName("entity")[0] : null;
+          const entName = String(entEl?.getAttribute("name") || "").trim().toLowerCase();
+          if (!fetchEl || !entName) continue;
+          items.push({
+            fetchNode: fetchEl,
+            entityName: entName,
+            fetchXml: new XMLSerializer().serializeToString(fetchEl)
+          });
+        }
+        if (items.length === 0) return;
+
+        const MAX_SLOTS = 5;
+        const activeItems = items.slice(0, MAX_SLOTS);
+        const displayNames = await Promise.all(activeItems.map(async it => {
+          try {
+            const meta = await xrm.Utility.getEntityMetadata(it.entityName, []);
+            return meta?.DisplayName || it.entityName;
+          } catch {
+            return it.entityName;
+          }
+        }));
+
+        const dialogParameters = {
+          pl_report_name: String(state.report.name || "Report"),
+          pl_filter_count: activeItems.length,
+          pl_action: ""
+        };
+        for (let i = 1; i <= MAX_SLOTS; i++) {
+          const item = activeItems[i - 1];
+          dialogParameters[`pl_entity_${i}`] = item ? item.entityName : "";
+          dialogParameters[`pl_label_${i}`] = item ? displayNames[i - 1] : `Filter ${i}`;
+          dialogParameters[`pl_fetchxml_${i}`] = item ? item.fetchXml : "";
+          dialogParameters[`pl_isvalid_${i}`] = true;
+          dialogParameters[`pl_errmsg_${i}`] = "";
+        }
+
+        const dialogOptions = {
+          position: 2,
+          width: { value: 75, unit: "%" },
+          height: { value: 100, unit: "%" }
+        };
+
+        try {
+          const result = await xrm.Navigation.openDialog("pl_modern_report_filter_dialog", dialogOptions, dialogParameters);
+          const outParams = result?.parameters || {};
+          if (String(outParams.pl_action || "").toLowerCase() !== "run") return;
+
+          for (let i = 0; i < activeItems.length; i++) {
+            const updatedFetch = String(outParams[`pl_fetchxml_${i + 1}`] || "").trim();
+            if (!updatedFetch) continue;
+            const fDoc = new DOMParser().parseFromString(updatedFetch, "text/xml");
+            const newFetchEl = !fDoc.querySelector("parsererror") ? fDoc.getElementsByTagName("fetch")[0] : null;
+            if (newFetchEl && activeItems[i].fetchNode.parentNode) {
+              const imported = xmlDoc.importNode(newFetchEl, true);
+              activeItems[i].fetchNode.parentNode.replaceChild(imported, activeItems[i].fetchNode);
+            }
+          }
+
+          activeCustomFilterXml = new XMLSerializer().serializeToString(xmlDoc);
+          await renderReport(activeCustomFilterXml);
+        } catch (err) {
+          showError("Failed to open Filter dialog: " + (err?.message || err), String(err?.stack || err));
+        }
+      }
+
+      function updateHeaderUi() {
+        if (!state) return;
+        document.title = state.report.name || "Modern Report Viewer";
+        elTitle.textContent = state.report.name || "Report";
+
+        const canVisualFilter = Boolean(getParentXrm()?.Navigation?.openDialog);
+        btnEditFilter.style.display = state.hasPreFilter && canVisualFilter ? "inline-flex" : "none";
+      }
+
+      async function renderReport(customFilterXml) {
+        if (!state) return;
+        updateHeaderUi();
+
+        // Non-SSRS uploaded file report (reporttypecode = 2): load directly via viewer.aspx
+        if (Number(state.report.reporttypecode ?? 1) !== 1) {
+          showLoading("Loading report...");
+          const url = `${window.location.origin}/crmreports/viewer/viewer.aspx?action=run&id=%7b${encodeURIComponent(reportId)}%7d`;
+          isSubmitting = true;
+          rsFrame.src = url;
+          return;
+        }
+
+        // SSRS report (Pre-Filtered or Non-Pre-Filtered) — Harvest server renderForm & POST directly to reportviewer.aspx
+        try {
+          showLoading(state.hasPreFilter ? "Building filter & contacting SSRS..." : "Contacting SSRS...");
+          const crmFilter = state.hasPreFilter
+            ? (typeof customFilterXml === "string" && customFilterXml.trim()
+              ? customFilterXml.trim()
+              : buildCrmFilter(state.report.defaultfilter, entityName, state.pk, recordIds, currentMode))
+            : "";
+
+          if (state.hasPreFilter) {
+            lastRenderedFilterXml = crmFilter;
+          }
+
+          const viewerUrl = state.hasPreFilter && currentMode === "selected" && recordIds.length > 0 && state.etc
+            ? `/crmreports/viewer/viewer.aspx?action=run&id=%7b${reportId}%7d&context=records&recordstype=${state.etc}&records=${encodeURIComponent(recordIds.map(id => "{" + id.toUpperCase() + "}").join(";"))}`
+            : `/crmreports/viewer/viewer.aspx?action=run&id=%7b${reportId}%7d`;
+
+          // Fetch server-rendered HTML only (no client JS executes -> zero ActiveXObject crash & no legacy File/Help bar)
+          const htmlRes = await fetch(window.location.origin + viewerUrl, { credentials: "same-origin" });
+          if (!htmlRes.ok) {
+            throw new Error(`viewer.aspx returned HTTP ${htmlRes.status}`);
+          }
+          const htmlText = await htmlRes.text();
+          const doc = new DOMParser().parseFromString(htmlText, "text/html");
+          const forms = Array.from(doc.querySelectorAll("form"));
+          const targetForm = forms.find(f => /rsviewer/i.test(f.getAttribute("action") || ""))
+            || doc.getElementById("renderForm")
+            || forms[0];
+
+          if (!targetForm) {
+            throw new Error("Could not locate SSRS renderForm in viewer.aspx response.");
+          }
+
+          const actionAttr = targetForm.getAttribute("action") || "/CRMReports/rsviewer/reportviewer.aspx";
+          const actionUrl = actionAttr.startsWith("http")
+            ? actionAttr
+            : (actionAttr.startsWith("/") ? window.location.origin + actionAttr : window.location.origin + "/crmreports/viewer/" + actionAttr);
+
+          const postFields = {};
+          Array.from(targetForm.querySelectorAll("input, textarea, select")).forEach(el => {
+            const name = el.getAttribute("name");
+            if (name) postFields[name] = el.value ?? el.getAttribute("value") ?? "";
+          });
+
+          if (state.hasPreFilter) {
+            postFields["CRM_Filter"] = crmFilter;
+            postFields["CRM_FilterText"] = currentMode === "selected" && recordIds.length > 0
+              ? `${entityName}: ${recordIds.length} selected record(s)`
+              : `${entityName}: All records`;
+          }
+
+          rsForm.action = actionUrl;
+          rsForm.innerHTML = "";
+          for (const [k, v] of Object.entries(postFields)) {
+            const inp = document.createElement("input");
+            inp.type = "hidden";
+            inp.name = k;
+            inp.value = v;
+            rsForm.appendChild(inp);
+          }
+
+          showLoading("Rendering SSRS report...");
+          isSubmitting = true;
+          rsForm.submit();
+        } catch (err) {
+          isSubmitting = false;
+          showError(err?.message || "Unexpected error while loading report.", String(err?.stack || err));
+        }
+      }
+
+      rsFrame.addEventListener("load", () => {
+        if (isSubmitting) {
+          isSubmitting = false;
+          hideLoading();
+        }
+      });
+
+      btnEditFilter.addEventListener("click", () => openVisualFilterDialog());
+      btnDownloadPdf.addEventListener("click", () => downloadCurrentPdf());
+      btnReload.addEventListener("click", () => renderReport(activeCustomFilterXml));
+      document.getElementById("btnRetry").addEventListener("click", () => renderReport());
+      document.getElementById("btnShowDetails").addEventListener("click", () => {
+        elErrorDetails.style.display = elErrorDetails.style.display === "block" ? "none" : "block";
+      });
+
+      async function init() {
+        if (!reportId) {
+          showError("Missing required parameter 'reportId'.", "Pass ?data=reportId=<guid>&entity=<logicalName>&recordIds=<guid1,guid2>&mode=selected|all");
+          return;
+        }
+        try {
+          showLoading("Loading report metadata...");
+          const reqs = [
+            apiGet(`/api/data/v9.2/reports(${reportId})?$select=reportid,name,filename,defaultfilter,iscustomreport,reporttypecode`)
+          ];
+          if (entityName) {
+            reqs.push(apiGet(`/api/data/v9.2/EntityDefinitions(LogicalName='${encodeURIComponent(entityName)}')?$select=PrimaryIdAttribute,ObjectTypeCode`));
+          }
+          const [report, entityDef] = await Promise.all(reqs);
+          const hasPreFilter = Boolean(report.defaultfilter && String(report.defaultfilter).trim().length > 0);
+          state = {
+            report,
+            hasPreFilter,
+            pk: entityDef?.PrimaryIdAttribute || (entityName ? `${entityName}id` : ""),
+            etc: entityDef?.ObjectTypeCode || null
+          };
+          await renderReport(activeCustomFilterXml);
+        } catch (err) {
+          showError(err?.message || "Failed to initialize report viewer.", String(err?.stack || err));
+        }
+      }
+
+      function tryAutoMaximizeDialog() {
+        try {
+          const parentDoc = window.parent && window.parent !== window ? window.parent.document : null;
+          if (!parentDoc) return;
+          const dialogRoot = window.frameElement?.closest?.('[role="dialog"], [data-id^="dialogContainer"]') || parentDoc;
+          const findResizeBtn = () =>
+            dialogRoot.querySelector('button[data-id*="dialogResizeIconButton"]') ||
+            parentDoc.querySelector('button[data-id*="dialogResizeIconButton"]');
+
+          const clickIfNotMaximized = () => {
+            const btn = findResizeBtn();
+            if (!btn) return false;
+            const label = String(btn.getAttribute("aria-label") || btn.getAttribute("title") || "").toLowerCase();
+            if (label && /restore|exit|collapse|unmaximize/.test(label)) return true;
+            btn.click();
+            return true;
+          };
+
+          if (!clickIfNotMaximized()) {
+            setTimeout(clickIfNotMaximized, 150);
+          }
+        } catch {}
+      }
+
+      tryAutoMaximizeDialog();
+      init();
+    })();
+  </script>
+</body>
+</html>

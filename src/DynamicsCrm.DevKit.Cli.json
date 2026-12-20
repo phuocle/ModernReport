@@ -1,0 +1,66 @@
+{
+  "webresources": [
+    {
+      "profile": "DEBUG",
+      "rootfolder": "",
+      "solution": "ModernReportViewer",
+      "prefix": "pl",
+      "includefiles": [
+        "css\\*.css",
+        "html\\*.html",
+        "images\\*.svg",
+        "images\\*.png",
+        "js\\*.js",
+        "resources\\*.resx"
+      ],
+      "excludefiles": [
+        "entities\\*.form.js",
+        "entities\\*.webapi.js",
+        "lib\\devkit.js",
+        "package.json",
+        "jsconfig.json"
+      ],
+      "dependencies": []
+    }
+  ],
+  "generators": [
+    {
+      "profile": "JS-FORM",
+      "rootfolder": "",
+      "rootnamespace": "Pl.ModernReport.WebResource",
+      "type": "jsform",
+      "version": "9.2",
+      "debug": "yes",
+      "entities": "none"
+    },
+    {
+      "profile": "JS-WEBAPI",
+      "rootfolder": "",
+      "rootnamespace": "Pl.ModernReport.WebResource",
+      "type": "jswebapi",
+      "version": "9.2",
+      "debug": "yes",
+      "entities": "none"
+    }
+  ],
+  "solutionpackagers": [
+    {
+      "profile": "Extract-Modern-Report-Viewer",
+      "solution": "ModernReportViewer",
+      "rootfolder": "",
+      "solutiontype": "Both",
+      "folder": "ModernReportViewer",
+      "type": "Extract",
+      "mapfile": ""
+    },
+    {
+      "profile": "Extract-TEST",
+      "solution": "TEST",
+      "rootfolder": "",
+      "solutiontype": "Both",
+      "folder": "TEST",
+      "type": "Extract",
+      "mapfile": ""
+    }
+  ]
+}

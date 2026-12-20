@@ -1,0 +1,16 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Report>
+  <name>Test Contact Subreport</name>
+  <iscustomreport>0</iscustomreport>
+  <filename>Test Contact Subreport.rdl</filename>
+  <languagecode>1033</languagecode>
+  <reportid>{e3f203a8-55fb-f111-a2ce-70a8a5046113}</reportid>
+  <reporttypecode>1</reporttypecode>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <createdinmajorversion>9</createdinmajorversion>
+  <iscustomizable>1</iscustomizable>
+  <ExportedFileName>/Reports/TestContactSubreportrdle3f203a8-55fb-f111-a2ce-70a8a5046113</ExportedFileName>
+  <ReportCategories />
+  <ReportVisibilities />
+  <ReportEntities />
+</Report>

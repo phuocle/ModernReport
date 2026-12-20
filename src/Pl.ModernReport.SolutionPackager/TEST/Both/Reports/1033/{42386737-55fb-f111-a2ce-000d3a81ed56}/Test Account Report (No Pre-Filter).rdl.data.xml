@@ -1,0 +1,22 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Report>
+  <name>Test Account Report (No Pre-Filter)</name>
+  <iscustomreport>0</iscustomreport>
+  <filename>Test Account Report (No Pre-Filter).rdl</filename>
+  <languagecode>1033</languagecode>
+  <reportid>{42386737-55fb-f111-a2ce-000d3a81ed56}</reportid>
+  <reporttypecode>1</reporttypecode>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <createdinmajorversion>9</createdinmajorversion>
+  <iscustomizable>1</iscustomizable>
+  <ExportedFileName>/Reports/TestAccountReportNoPre-Filterrdl42386737-55fb-f111-a2ce-000d3a81ed56</ExportedFileName>
+  <ReportCategories />
+  <ReportVisibilities>
+    <ReportVisbility>1</ReportVisbility>
+    <ReportVisbility>2</ReportVisbility>
+    <ReportVisbility>3</ReportVisbility>
+  </ReportVisibilities>
+  <ReportEntities>
+    <ReportEntity>account</ReportEntity>
+  </ReportEntities>
+</Report>

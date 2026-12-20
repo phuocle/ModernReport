@@ -73,7 +73,7 @@ Install **`ModernReportViewer`** once and your users are back to work immediatel
 
 ## Safe & Transparent for Administrators
 
-- **Managed & Self-Contained**: Installs cleanly with 9 components (3 WebResources, 3 Environment Variables, 1 Filter Dialog, Global Command Bar, and `Report` table command bar).
+- **Managed & Self-Contained**: Installs cleanly with 11 components (3 WebResources, 3 Environment Variables, 1 Filter Dialog, Global Command Bar, and Ribbon-only overrides for `Report`, `Account`, and `Contact`).
 - **Zero External Dependencies**: Runs 100% inside your Dynamics 365 / Dataverse tenant using standard permissions — users only see reports and records they already have access to.
 - **Safe Rollout**: Start with a single pilot app using `pl_modern_report_allowed_apps` and `pl_modern_report_hide_oob_buttons = No`, then expand org-wide when ready.
 - **Clean Uninstall**: Go to **Solutions** → delete **Modern Report Viewer**. Everything is removed cleanly and all default buttons return to normal.

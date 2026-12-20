@@ -252,6 +252,22 @@ describe("PlModernReport (js/ribbon.js)", () => {
       try {
         expect(await PlModernReport.CanShow({}, "activitypointer", "main_grid")).toBe(true);
         expect(Xrm.Utility.getEntityMetadata).toHaveBeenCalledWith("task", []);
+
+        // Cross-origin error reading window.top falls back to window.location.search (and handles inner error)
+        const origUSP = globalThis.URLSearchParams;
+        let calls = 0;
+        globalThis.URLSearchParams = class extends origUSP {
+          constructor(init) {
+            calls++;
+            if (calls === 1) throw new Error("Simulated top error");
+            super(init);
+          }
+        };
+        try {
+          expect(await PlModernReport.CanShow({}, "activitypointer", "main_grid")).toBe(true);
+        } finally {
+          globalThis.URLSearchParams = origUSP;
+        }
       } finally {
         window.history.pushState({}, "", origUrl);
       }

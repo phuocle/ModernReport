@@ -27,8 +27,7 @@ function createMockXrm(overrides = {}) {
           return {
             entities: [
               { schemaname: "pl_modern_report_allowed_apps", defaultvalue: "", "val.value": "test_app;saleshub" },
-              { schemaname: "pl_modern_report_enable_pdf_download", defaultvalue: "yes", "val.value": "yes" },
-              { schemaname: "pl_modern_report_hide_oob_buttons", defaultvalue: "no", "val.value": "no" }
+              { schemaname: "pl_modern_report_enable_pdf_download", defaultvalue: "yes", "val.value": "yes" }
             ]
           };
         }
@@ -120,14 +119,12 @@ describe("PlModernReport (js/ribbon.js)", () => {
       const stored = JSON.parse(localStorage.getItem("pl_mr_env_cfg_v1"));
       expect(stored.allowedApps).toEqual(["test_app", "saleshub"]);
       expect(stored.enablePdfDownload).toBe(true);
-      expect(stored.hideOobButtons).toBe(false);
     });
 
     it("returns immediately from localStorage and refreshes in background once per session", async () => {
       localStorage.setItem("pl_mr_env_cfg_v1", JSON.stringify({
         allowedApps: ["test_app"],
-        enablePdfDownload: "not-bool",
-        hideOobButtons: "not-bool"
+        enablePdfDownload: "not-bool"
       }));
       const { PlModernReport } = loadRibbonFresh();
       expect(await PlModernReport.CanShowReportButton()).toBe(true);
@@ -152,12 +149,23 @@ describe("PlModernReport (js/ribbon.js)", () => {
       Xrm.WebApi.retrieveMultipleRecords = vi.fn(async () => ({
         entities: [
           { schemaname: "pl_modern_report_allowed_apps", defaultvalue: "" },
-          { schemaname: "pl_modern_report_enable_pdf_download", "val.value": "0" },
-          { schemaname: "pl_modern_report_hide_oob_buttons", "val.value": "invalid_val" }
+          { schemaname: "pl_modern_report_enable_pdf_download", "val.value": "0" }
         ]
       }));
       let { PlModernReport } = loadRibbonFresh();
-      expect(await PlModernReport.ShowOobReportButton()).toBe(true);
+      expect(await PlModernReport.CanShowReportButton()).toBe(true);
+      expect(JSON.parse(localStorage.getItem("pl_mr_env_cfg_v1")).enablePdfDownload).toBe(false);
+
+      // Invalid boolean falls back to default (true)
+      localStorage.clear();
+      Xrm.WebApi.retrieveMultipleRecords = vi.fn(async () => ({
+        entities: [
+          { schemaname: "pl_modern_report_enable_pdf_download", "val.value": "invalid_val" }
+        ]
+      }));
+      ({ PlModernReport } = loadRibbonFresh());
+      expect(await PlModernReport.CanShowReportButton()).toBe(true);
+      expect(JSON.parse(localStorage.getItem("pl_mr_env_cfg_v1")).enablePdfDownload).toBe(true);
 
       // Unknown / empty response and fetch failure
       localStorage.clear();
@@ -177,8 +185,7 @@ describe("PlModernReport (js/ribbon.js)", () => {
       // Matches by displayName (e.g. "Union Hub") even when uniqueName differs ("abiz_union_hub")
       localStorage.setItem("pl_mr_env_cfg_v1", JSON.stringify({
         allowedApps: ["union hub"],
-        enablePdfDownload: true,
-        hideOobButtons: false
+        enablePdfDownload: true
       }));
       Xrm.Utility.getGlobalContext = vi.fn(() => ({
         getCurrentAppProperties: vi.fn(async () => ({ uniqueName: "abiz_union_hub", displayName: "Union Hub" }))
@@ -264,8 +271,7 @@ describe("PlModernReport (js/ribbon.js)", () => {
     it("populates asynchronously on cold cache for main_grid (selected vs unselected, PDF disabled)", async () => {
       localStorage.setItem("pl_mr_env_cfg_v1", JSON.stringify({
         allowedApps: [],
-        enablePdfDownload: true,
-        hideOobButtons: false
+        enablePdfDownload: true
       }));
       const { PlModernReport } = loadRibbonFresh();
 
@@ -282,8 +288,7 @@ describe("PlModernReport (js/ribbon.js)", () => {
       // PDF disabled + no entityName fallback in resolveScopedCommand
       localStorage.setItem("pl_mr_env_cfg_v1", JSON.stringify({
         allowedApps: [],
-        enablePdfDownload: false,
-        hideOobButtons: false
+        enablePdfDownload: false
       }));
       const { PlModernReport: Pl2 } = loadRibbonFresh();
       const propsNoPdf = {};
@@ -391,6 +396,12 @@ describe("PlModernReport (js/ribbon.js)", () => {
         "main_grid"
       );
       expect(Xrm.Navigation.openDialog).toHaveBeenCalledTimes(1);
+      const dlgOptions = Xrm.Navigation.openDialog.mock.calls[0][1];
+      expect(dlgOptions).toEqual({
+        position: 2,
+        width: { value: 75, unit: "%" },
+        height: { value: 100, unit: "%" }
+      });
       const dlgParams = Xrm.Navigation.openDialog.mock.calls[0][2];
       expect(dlgParams.pl_filter_count).toBe(5); // capped at MAX_FILTER_SLOTS
       expect(dlgParams.pl_label_1).toBe("ACCOUNT");
@@ -652,24 +663,7 @@ describe("PlModernReport (js/ribbon.js)", () => {
     });
   });
 
-  describe("Reports Area: ShowOobReportButton, RunSelectedReport, OpenReportRecordItem", () => {
-    it("hides OOB buttons only when hideOobButtons=true and app is allowed", async () => {
-      localStorage.setItem("pl_mr_env_cfg_v1", JSON.stringify({
-        allowedApps: ["test_app"],
-        enablePdfDownload: true,
-        hideOobButtons: true
-      }));
-      let { PlModernReport } = loadRibbonFresh();
-      expect(await PlModernReport.ShowOobReportButton()).toBe(false);
-
-      // Different app -> OOB stays visible
-      Xrm.Utility.getGlobalContext = vi.fn(() => ({
-        getCurrentAppProperties: vi.fn(async () => ({ uniqueName: "other_app" }))
-      }));
-      ({ PlModernReport } = loadRibbonFresh());
-      expect(await PlModernReport.ShowOobReportButton()).toBe(true);
-    });
-
+  describe("Reports Area: RunSelectedReport and OpenReportRecordItem", () => {
     it("RunSelectedReport handles empty id, retrieve error, non-prefiltered, and pre-filtered cancel/confirm", async () => {
       const { PlModernReport } = loadRibbonFresh();
       await PlModernReport.RunSelectedReport([]);
@@ -704,11 +698,10 @@ describe("PlModernReport (js/ribbon.js)", () => {
       expect(Xrm.Navigation.navigateTo).not.toHaveBeenCalled();
     });
 
-    it("OpenReportRecordItem redirects to Modern Report Viewer when hideOobButtons=true, otherwise delegates to XrmCore", async () => {
+    it("OpenReportRecordItem redirects to Modern Report Viewer in allowed apps, otherwise delegates to XrmCore", async () => {
       localStorage.setItem("pl_mr_env_cfg_v1", JSON.stringify({
         allowedApps: ["test_app"],
-        enablePdfDownload: true,
-        hideOobButtons: true
+        enablePdfDownload: true
       }));
       const oobSpy = vi.fn();
       globalThis.XrmCore = { Commands: { RunReport: { openRecordItem: oobSpy } } };
@@ -718,11 +711,9 @@ describe("PlModernReport (js/ribbon.js)", () => {
       expect(Xrm.Navigation.navigateTo).toHaveBeenCalledTimes(1);
       expect(oobSpy).not.toHaveBeenCalled();
 
-      // hideOobButtons=false -> calls XrmCore.Commands.RunReport.openRecordItem
-      localStorage.setItem("pl_mr_env_cfg_v1", JSON.stringify({
-        allowedApps: ["test_app"],
-        enablePdfDownload: true,
-        hideOobButtons: false
+      // Disallowed app -> delegates to XrmCore.Commands.RunReport.openRecordItem
+      Xrm.Utility.getGlobalContext = vi.fn(() => ({
+        getCurrentAppProperties: vi.fn(async () => ({ uniqueName: "other_app" }))
       }));
       ({ PlModernReport } = loadRibbonFresh());
       await PlModernReport.OpenReportRecordItem({ grid: 1 }, [{ id: "11111111-1111-1111-1111-111111111111" }]);

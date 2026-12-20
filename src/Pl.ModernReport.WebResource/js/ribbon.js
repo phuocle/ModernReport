@@ -10,7 +10,6 @@ var PlModernReport = (function () {
   const MAX_FILTER_SLOTS = 5;
   const ENV_ALLOWED_APPS = "pl_modern_report_allowed_apps";
   const ENV_ENABLE_PDF = "pl_modern_report_enable_pdf_download";
-  const ENV_HIDE_OOB = "pl_modern_report_hide_oob_buttons";
   const CONFIG_STORAGE_KEY = "pl_mr_env_cfg_v1";
   const FORM_RUN_CMD = "pl.App.ModernReports.Form.Run.Command";
   const GRID_RUN_CMD = "pl.App.ModernReports.Grid.Run.Command";
@@ -22,7 +21,7 @@ var PlModernReport = (function () {
   const _reportMetaMap = new Map();
   let _configPromise = null;
   let _configRefreshStarted = false;
-  let _cachedConfig = readConfigFromStorage() || { allowedApps: [], enablePdfDownload: true, hideOobButtons: false };
+  let _cachedConfig = readConfigFromStorage() || { allowedApps: [], enablePdfDownload: true };
 
   function getXrm() {
     // @ts-ignore
@@ -65,8 +64,7 @@ var PlModernReport = (function () {
       if (!parsed || !Array.isArray(parsed.allowedApps)) return null;
       return {
         allowedApps: parsed.allowedApps,
-        enablePdfDownload: typeof parsed.enablePdfDownload === "boolean" ? parsed.enablePdfDownload : true,
-        hideOobButtons: typeof parsed.hideOobButtons === "boolean" ? parsed.hideOobButtons : false
+        enablePdfDownload: typeof parsed.enablePdfDownload === "boolean" ? parsed.enablePdfDownload : true
       };
     } catch {
       return null;
@@ -78,14 +76,13 @@ var PlModernReport = (function () {
       localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify({
         allowedApps: Array.isArray(cfg.allowedApps) ? cfg.allowedApps : [],
         enablePdfDownload: Boolean(cfg.enablePdfDownload),
-        hideOobButtons: Boolean(cfg.hideOobButtons),
         ts: Date.now()
       }));
     } catch {}
   }
 
   async function fetchConfigFromDataverse() {
-    const cfg = { allowedApps: [], enablePdfDownload: true, hideOobButtons: false };
+    const cfg = { allowedApps: [], enablePdfDownload: true };
     try {
       const xrm = getXrm();
       const fetchXml = [
@@ -96,7 +93,6 @@ var PlModernReport = (function () {
         '    <filter type="or">',
         `      <condition attribute="schemaname" operator="eq" value="${ENV_ALLOWED_APPS}" />`,
         `      <condition attribute="schemaname" operator="eq" value="${ENV_ENABLE_PDF}" />`,
-        `      <condition attribute="schemaname" operator="eq" value="${ENV_HIDE_OOB}" />`,
         '    </filter>',
         '    <link-entity name="environmentvariablevalue" from="environmentvariabledefinitionid" to="environmentvariabledefinitionid" link-type="outer" alias="val">',
         '      <attribute name="value" />',
@@ -112,8 +108,6 @@ var PlModernReport = (function () {
           cfg.allowedApps = rawVal.split(/[,;\r\n]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
         } else if (schema === ENV_ENABLE_PDF && rawVal) {
           cfg.enablePdfDownload = parseBooleanFlag(rawVal, true);
-        } else if (schema === ENV_HIDE_OOB && rawVal) {
-          cfg.hideOobButtons = parseBooleanFlag(rawVal, false);
         }
       }
       _cachedConfig = cfg;
@@ -654,17 +648,9 @@ var PlModernReport = (function () {
     return await isAllowedInCurrentApp();
   }
 
-  async function showOobReportButton() {
-    const cfg = await loadConfig();
-    if (!cfg.hideOobButtons) return true;
-    const allowed = await isAllowedInCurrentApp();
-    return !allowed;
-  }
-
   async function openReportRecordItem(selectedControl, selectedItemReferences) {
-    const cfg = await loadConfig();
     const allowed = await isAllowedInCurrentApp();
-    if (cfg.hideOobButtons && allowed) {
+    if (allowed) {
       const firstRef = Array.isArray(selectedItemReferences) ? selectedItemReferences[0] : selectedItemReferences;
       const targetId = cleanGuid(firstRef?.Id || firstRef?.id || firstRef);
       if (targetId) {
@@ -772,7 +758,6 @@ var PlModernReport = (function () {
     Click: click,
     CanShowReportButton: canShowReportButton,
     RunSelectedReport: runSelectedReport,
-    ShowOobReportButton: showOobReportButton,
     OpenReportRecordItem: openReportRecordItem
   };
 })();
